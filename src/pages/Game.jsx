@@ -18,6 +18,7 @@ export default function Game() {
   const choiceRefs = useRef([]);
   const selectedIndexRef = useRef(0);
   const smoothedHandRef = useRef(null);
+  const lastHandSeenRef = useRef(0);
 
   const scene = story[sceneId];
   const choices = scene?.choices || [];
@@ -56,12 +57,26 @@ export default function Game() {
   }
 
   // A mão controla a posição do cursor e seleciona opções.
-  function handleHandMove(position) {
+ function handleHandMove(position) {
+  // Se a câmara perder momentaneamente a mão
   if (!position) {
-    smoothedHandRef.current = null;
-    setHandPosition(null);
+    const timeSinceLastDetection =
+      Date.now() - lastHandSeenRef.current;
+
+    // Mantém o cursor durante 350 ms
+    if (timeSinceLastDetection > 350) {
+      smoothedHandRef.current = null;
+      setHandPosition(null);
+
+      selectedIndexRef.current = -1;
+      setSelectedChoiceIndex(-1);
+    }
+
     return;
   }
+
+  // Registar o momento da última deteção
+  lastHandSeenRef.current = Date.now();
 
   const previous = smoothedHandRef.current;
 
@@ -71,15 +86,17 @@ export default function Game() {
   if (previous) {
     const dx = position.x - previous.x;
     const dy = position.y - previous.y;
+
     const distance = Math.sqrt(dx * dx + dy * dy);
 
     if (distance > 0.12) {
-      smoothing = 0.65; // Movimento rápido
+      smoothing = 0.65;
     } else if (distance < 0.015) {
-      smoothing = 0.12; // Pequenas oscilações
+      smoothing = 0.12;
     }
   }
 
+  // Calcular posição suavizada
   const smoothPosition = previous
     ? {
         x: previous.x + (position.x - previous.x) * smoothing,
@@ -88,13 +105,14 @@ export default function Game() {
     : position;
 
   smoothedHandRef.current = smoothPosition;
+
   setHandPosition(smoothPosition);
 
-  // Converter para coordenadas do ecrã
+  // Converter coordenadas para o ecrã
   const cursorX = smoothPosition.x * window.innerWidth;
   const cursorY = smoothPosition.y * window.innerHeight;
 
-  // Zona de tolerância à volta das opções
+  // Zona de tolerância das opções
   const tolerance = 18;
 
   let foundIndex = -1;
@@ -115,6 +133,7 @@ export default function Game() {
     }
   });
 
+  // Atualizar opção selecionada
   if (foundIndex !== -1) {
     selectedIndexRef.current = foundIndex;
     setSelectedChoiceIndex(foundIndex);
