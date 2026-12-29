@@ -1,16 +1,15 @@
-
-import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
-import CameraSetup from '../components/CameraSetup';
-import { useGame } from '../context/GameContext';
-import { story } from '../data/story';
-import { getWeather } from '../services/weatherApi';
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import CameraSetup from "../components/CameraSetup";
+import { useGame } from "../context/GameContext";
+import { story } from "../data/story";
+import { getAstrologyData } from "../services/astrologyApi";
 
 export default function Game() {
   const { controlMode, score, setScore, saveScore } = useGame();
 
-  const [sceneId, setSceneId] = useState('start');
-  const [weather, setWeather] = useState(null);
+  const [sceneId, setSceneId] = useState("start");
+  const [astrology, setAstrology] = useState(null);
   const [finished, setFinished] = useState(false);
 
   const scene = story[sceneId];
@@ -18,8 +17,10 @@ export default function Game() {
   useEffect(() => {
     let active = true;
 
-    getWeather().then(data => {
-      if (active) setWeather(data);
+    getAstrologyData().then((data) => {
+      if (active) {
+        setAstrology(data);
+      }
     });
 
     return () => {
@@ -28,23 +29,22 @@ export default function Game() {
   }, []);
 
   function choose(choice) {
-    setScore(value => value + (choice.points || 0));
+    setScore((value) => value + (choice.points || 0));
     setSceneId(choice.next);
 
-    if (choice.next === 'ending') {
+    if (choice.next === "ending") {
       setFinished(true);
     }
   }
 
   function restart() {
-    setSceneId('start');
+    setSceneId("start");
     setScore(0);
     setFinished(false);
   }
 
   return (
     <main className="vn-screen">
-
       {/* Background do cenário */}
       <div className="vn-background" />
 
@@ -56,34 +56,37 @@ export default function Game() {
           <span>Pontuação: {score}</span>
 
           <span>
-            {weather
-              ? `${weather.temperature_2m}°C`
-              : 'A carregar...'}
+            {astrology
+              ? `Mood: ${astrology.mood}`
+              : "A consultar as estrelas..."}
           </span>
+
+          {astrology && (
+            <span className="vn-api-source">
+              {astrology.source === "api"
+                ? "✦ Dados astrológicos em tempo real"
+                : "✦ A utilizar dados astrológicos locais"}
+            </span>
+          )}
         </div>
       </header>
 
       {/* Personagem */}
       <div className="vn-character-area">
-      <img
-       className="vn-character-sprite"
-       src="/images/main-character.png"
-       alt="Personagem principal"
-      />
-</div>
+        <img
+          className="vn-character-sprite"
+          src="/images/main-character.png"
+          alt="Personagem principal"
+        />
+      </div>
 
       {/* Caixa de diálogo */}
       <section className="vn-dialogue-area">
         <div className="vn-dialogue-box">
-
           <div className="vn-dialogue-header">
-            <span className="vn-character-name">
-              {scene.character}
-            </span>
+            <span className="vn-character-name">{scene.character}</span>
 
-            <span className="vn-chapter">
-              ✦ CAPÍTULO 01
-            </span>
+            <span className="vn-chapter">✦ CAPÍTULO 01</span>
           </div>
 
           <div className="vn-dialogue-text">
@@ -92,17 +95,13 @@ export default function Game() {
 
           {finished || scene.choices.length === 0 ? (
             <div className="vn-actions">
-              <button onClick={restart}>
-                Jogar novamente
-              </button>
+              <button onClick={restart}>Jogar novamente</button>
 
               <button onClick={() => saveScore(score)}>
                 Guardar pontuação
               </button>
 
-              <Link to="/ranking">
-                Ver ranking
-              </Link>
+              <Link to="/ranking">Ver ranking</Link>
             </div>
           ) : (
             <div className="vn-choices">
@@ -118,23 +117,31 @@ export default function Game() {
               ))}
             </div>
           )}
-
         </div>
 
         <div className="vn-dialogue-hint">
-          {controlMode === 'camera'
-            ? 'CONTROLO POR CÂMARA'
-            : 'RATO / TECLADO'}
+          {controlMode === "camera" ? "CONTROLO POR CÂMARA" : "RATO / TECLADO"}
         </div>
       </section>
 
       {/* Controlos da câmara */}
-      {controlMode === 'camera' && (
+      {controlMode === "camera" && (
         <aside className="vn-camera-widget">
           <CameraSetup />
         </aside>
       )}
 
+      {/* Atribuição da API */}
+      <div className="vn-api-credit">
+        ✦ Powered by{" "}
+        <a
+          href="https://freehoroscopeapi.com/free-astrology-api"
+          target="_blank"
+          rel="noreferrer"
+        >
+          FreeHoroscopeAPI
+        </a>
+      </div>
     </main>
   );
 }
