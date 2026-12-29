@@ -57,64 +57,72 @@ export default function Game() {
 
   // A mão controla a posição do cursor e seleciona opções.
   function handleHandMove(position) {
-    if (!position) {
-      smoothedHandRef.current = null;
-      setHandPosition(null);
-      return;
-    }
+  if (!position) {
+    smoothedHandRef.current = null;
+    setHandPosition(null);
+    return;
+  }
 
-    // Suavizar o movimento da mão
-    const previous = smoothedHandRef.current;
-    const smoothing = 0.25;
+  const previous = smoothedHandRef.current;
 
-    const smoothX = previous
-      ? previous.x + (position.x - previous.x) * smoothing
-      : position.x;
+  // Suavização adaptativa
+  let smoothing = 0.25;
 
-    const smoothY = previous
-      ? previous.y + (position.y - previous.y) * smoothing
-      : position.y;
+  if (previous) {
+    const dx = position.x - previous.x;
+    const dy = position.y - previous.y;
+    const distance = Math.sqrt(dx * dx + dy * dy);
 
-    const smoothPosition = {
-      x: smoothX,
-      y: smoothY,
-    };
-
-    smoothedHandRef.current = smoothPosition;
-    setHandPosition(smoothPosition);
-
-    // Converter a posição normalizada para coordenadas do ecrã
-    const cursorX = smoothX * window.innerWidth;
-    const cursorY = smoothY * window.innerHeight;
-
-    // Verificar se o cursor está sobre alguma opção
-    let foundIndex = -1;
-
-    choiceRefs.current.forEach((button, index) => {
-      if (!button) return;
-
-      const rect = button.getBoundingClientRect();
-
-      const isInside =
-        cursorX >= rect.left &&
-        cursorX <= rect.right &&
-        cursorY >= rect.top &&
-        cursorY <= rect.bottom;
-
-      if (isInside) {
-        foundIndex = index;
-      }
-    });
-
-    // Atualizar a opção selecionada
-    if (foundIndex !== -1) {
-      selectedIndexRef.current = foundIndex;
-      setSelectedChoiceIndex(foundIndex);
-    } else {
-      selectedIndexRef.current = -1;
-      setSelectedChoiceIndex(-1);
+    if (distance > 0.12) {
+      smoothing = 0.65; // Movimento rápido
+    } else if (distance < 0.015) {
+      smoothing = 0.12; // Pequenas oscilações
     }
   }
+
+  const smoothPosition = previous
+    ? {
+        x: previous.x + (position.x - previous.x) * smoothing,
+        y: previous.y + (position.y - previous.y) * smoothing
+      }
+    : position;
+
+  smoothedHandRef.current = smoothPosition;
+  setHandPosition(smoothPosition);
+
+  // Converter para coordenadas do ecrã
+  const cursorX = smoothPosition.x * window.innerWidth;
+  const cursorY = smoothPosition.y * window.innerHeight;
+
+  // Zona de tolerância à volta das opções
+  const tolerance = 18;
+
+  let foundIndex = -1;
+
+  choiceRefs.current.forEach((button, index) => {
+    if (!button) return;
+
+    const rect = button.getBoundingClientRect();
+
+    const isInside =
+      cursorX >= rect.left - tolerance &&
+      cursorX <= rect.right + tolerance &&
+      cursorY >= rect.top - tolerance &&
+      cursorY <= rect.bottom + tolerance;
+
+    if (isInside) {
+      foundIndex = index;
+    }
+  });
+
+  if (foundIndex !== -1) {
+    selectedIndexRef.current = foundIndex;
+    setSelectedChoiceIndex(foundIndex);
+  } else {
+    selectedIndexRef.current = -1;
+    setSelectedChoiceIndex(-1);
+  }
+}
 
   // A boca confirma a opção atualmente selecionada.
   function handleConfirm() {
