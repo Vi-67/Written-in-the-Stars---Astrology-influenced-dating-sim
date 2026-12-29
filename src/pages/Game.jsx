@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import CameraSetup from "../components/CameraSetup";
 import { useGame } from "../context/GameContext";
@@ -12,15 +12,22 @@ export default function Game() {
   const [astrology, setAstrology] = useState(null);
   const [finished, setFinished] = useState(false);
 
-  const scene = story[sceneId];
+  const [selectedChoiceIndex, setSelectedChoiceIndex] = useState(0);
+  const [handPosition, setHandPosition] = useState(null);
 
+  const choiceRefs = useRef([]);
+  const selectedIndexRef = useRef(0);
+  const smoothedHandRef = useRef(null);
+
+  const scene = story[sceneId];
+  const choices = scene?.choices || [];
+
+  // Carregar dados astrológicos.
   useEffect(() => {
     let active = true;
 
     getAstrologyData().then((data) => {
-      if (active) {
-        setAstrology(data);
-      }
+      if (active) setAstrology(data);
     });
 
     return () => {
@@ -28,12 +35,95 @@ export default function Game() {
     };
   }, []);
 
+  // Reiniciar a seleção quando muda a cena.
+  useEffect(() => {
+    selectedIndexRef.current = 0;
+    setSelectedChoiceIndex(0);
+    setHandPosition(null);
+    choiceRefs.current = [];
+  }, [sceneId]);
+
   function choose(choice) {
+    if (!choice || finished) return;
+
     setScore((value) => value + (choice.points || 0));
-    setSceneId(choice.next);
 
     if (choice.next === "ending") {
       setFinished(true);
+    }
+
+    setSceneId(choice.next);
+  }
+
+  // A mão controla a posição do cursor e seleciona opções.
+  function handleHandMove(position) {
+    if (!position) {
+      smoothedHandRef.current = null;
+      setHandPosition(null);
+      return;
+    }
+
+    // Suavizar o movimento da mão
+    const previous = smoothedHandRef.current;
+    const smoothing = 0.25;
+
+    const smoothX = previous
+      ? previous.x + (position.x - previous.x) * smoothing
+      : position.x;
+
+    const smoothY = previous
+      ? previous.y + (position.y - previous.y) * smoothing
+      : position.y;
+
+    const smoothPosition = {
+      x: smoothX,
+      y: smoothY,
+    };
+
+    smoothedHandRef.current = smoothPosition;
+    setHandPosition(smoothPosition);
+
+    // Converter a posição normalizada para coordenadas do ecrã
+    const cursorX = smoothX * window.innerWidth;
+    const cursorY = smoothY * window.innerHeight;
+
+    // Verificar se o cursor está sobre alguma opção
+    let foundIndex = -1;
+
+    choiceRefs.current.forEach((button, index) => {
+      if (!button) return;
+
+      const rect = button.getBoundingClientRect();
+
+      const isInside =
+        cursorX >= rect.left &&
+        cursorX <= rect.right &&
+        cursorY >= rect.top &&
+        cursorY <= rect.bottom;
+
+      if (isInside) {
+        foundIndex = index;
+      }
+    });
+
+    // Atualizar a opção selecionada
+    if (foundIndex !== -1) {
+      selectedIndexRef.current = foundIndex;
+      setSelectedChoiceIndex(foundIndex);
+    } else {
+      selectedIndexRef.current = -1;
+      setSelectedChoiceIndex(-1);
+    }
+  }
+
+  // A boca confirma a opção atualmente selecionada.
+  function handleConfirm() {
+    if (finished || choices.length === 0) return;
+
+    const selectedChoice = choices[selectedIndexRef.current];
+
+    if (selectedChoice) {
+      choose(selectedChoice);
     }
   }
 
@@ -41,14 +131,17 @@ export default function Game() {
     setSceneId("start");
     setScore(0);
     setFinished(false);
+    setSelectedChoiceIndex(0);
+    selectedIndexRef.current = 0;
+    setHandPosition(null);
   }
 
   return (
     <main className="vn-screen">
-      {/* Background do cenário */}
+      {/* Background */}
       <div className="vn-background" />
 
-      {/* Informações do jogo */}
+      {/* HUD */}
       <header className="vn-hud">
         <span>✦ Written in the Stars</span>
 
@@ -65,7 +158,7 @@ export default function Game() {
             <span className="vn-api-source">
               {astrology.source === "api"
                 ? "✦ Dados astrológicos em tempo real"
-                : "✦ A utilizar dados astrológicos locais"}
+                : "✦ Dados astrológicos locais"}
             </span>
           )}
         </div>
@@ -75,7 +168,7 @@ export default function Game() {
       <div className="vn-character-area">
         <img
           className="vn-character-sprite"
-          src="/images/main-character.png"
+          src="/Images/main-character.png"
           alt="Personagem principal"
         />
       </div>
@@ -93,7 +186,7 @@ export default function Game() {
             <p>{scene.text}</p>
           </div>
 
-          {finished || scene.choices.length === 0 ? (
+          {finished || choices.length === 0 ? (
             <div className="vn-actions">
               <button onClick={restart}>Jogar novamente</button>
 
@@ -105,10 +198,19 @@ export default function Game() {
             </div>
           ) : (
             <div className="vn-choices">
-              {scene.choices.map((choice, index) => (
+              {choices.map((choice, index) => (
                 <button
-                  className="vn-choice"
+                  ref={(element) => {
+                    choiceRefs.current[index] = element;
+                  }}
+                  className={`vn-choice ${
+                    selectedChoiceIndex === index ? "is-selected" : ""
+                  }`}
                   key={`${sceneId}-${index}`}
+                  onMouseEnter={() => {
+                    selectedIndexRef.current = index;
+                    setSelectedChoiceIndex(index);
+                  }}
                   onClick={() => choose(choice)}
                 >
                   {choice.label}
@@ -120,14 +222,29 @@ export default function Game() {
         </div>
 
         <div className="vn-dialogue-hint">
-          {controlMode === "camera" ? "CONTROLO POR CÂMARA" : "RATO / TECLADO"}
+          {controlMode === "camera"
+            ? "APONTA PARA ESCOLHER · ABRE A BOCA PARA CONFIRMAR"
+            : "RATO / TECLADO"}
         </div>
       </section>
 
-      {/* Controlos da câmara */}
+      {/* Cursor da mão */}
+      {controlMode === "camera" && handPosition && (
+        <div
+          className="vn-hand-cursor"
+          style={{
+            left: `${handPosition.x * 100}%`,
+            top: `${handPosition.y * 100}%`,
+          }}
+        >
+          ✦
+        </div>
+      )}
+
+      {/* Câmara */}
       {controlMode === "camera" && (
         <aside className="vn-camera-widget">
-          <CameraSetup />
+          <CameraSetup onHandMove={handleHandMove} onConfirm={handleConfirm} />
         </aside>
       )}
 
