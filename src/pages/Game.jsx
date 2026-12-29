@@ -58,12 +58,11 @@ export default function Game() {
 
   // A mão controla a posição do cursor e seleciona opções.
  function handleHandMove(position) {
-  // Se a câmara perder momentaneamente a mão
+  // Se perdermos a deteção da mão
   if (!position) {
     const timeSinceLastDetection =
       Date.now() - lastHandSeenRef.current;
 
-    // Mantém o cursor durante 350 ms
     if (timeSinceLastDetection > 350) {
       smoothedHandRef.current = null;
       setHandPosition(null);
@@ -75,15 +74,23 @@ export default function Game() {
     return;
   }
 
-  // Registar o momento da última deteção
-  lastHandSeenRef.current = Date.now();
-
   const previous = smoothedHandRef.current;
 
-  // Suavização adaptativa
+  // Detetar se a mão acabou de reaparecer
+  const timeSinceLastDetection =
+    Date.now() - lastHandSeenRef.current;
+
+  const handJustReturned =
+    !previous || timeSinceLastDetection > 350;
+
+  lastHandSeenRef.current = Date.now();
+
   let smoothing = 0.25;
 
-  if (previous) {
+  if (handJustReturned) {
+    // Reentrada gradual
+    smoothing = 0.15;
+  } else if (previous) {
     const dx = position.x - previous.x;
     const dy = position.y - previous.y;
 
@@ -108,11 +115,11 @@ export default function Game() {
 
   setHandPosition(smoothPosition);
 
-  // Converter coordenadas para o ecrã
+  // Converter para coordenadas do ecrã
   const cursorX = smoothPosition.x * window.innerWidth;
   const cursorY = smoothPosition.y * window.innerHeight;
 
-  // Zona de tolerância das opções
+  // Tolerância das opções
   const tolerance = 18;
 
   let foundIndex = -1;
@@ -133,7 +140,6 @@ export default function Game() {
     }
   });
 
-  // Atualizar opção selecionada
   if (foundIndex !== -1) {
     selectedIndexRef.current = foundIndex;
     setSelectedChoiceIndex(foundIndex);
