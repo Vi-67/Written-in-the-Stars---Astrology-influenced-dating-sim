@@ -258,16 +258,22 @@ export default function Game() {
       </div>
 
       {/* Caixa de diálogo */}
+
+      {/* Caixa de diálogo */}
       <section className="vn-dialogue-area">
         {finished ? (
           <div className="vn-dialogue-box">
-            <h2>O fim da nossa história</h2>
+            <div className="vn-dialogue-header">
+              <span className="vn-character-name">Written in the Stars</span>
+              <span className="vn-chapter">FINAL</span>
+            </div>
 
-            <p>As estrelas guardam tudo aquilo que vivemos.</p>
+            <div className="vn-dialogue-text">
+              <p>As estrelas guardam tudo aquilo que vivemos.</p>
+              <p>Pontuação final: {score}</p>
+            </div>
 
-            <p>Pontuação final: {score}</p>
-
-            <div className="vn-choices">
+            <div className="vn-actions">
               <button onClick={restart}>Jogar novamente</button>
 
               <Link to="/ranking">Ver ranking</Link>
@@ -275,9 +281,17 @@ export default function Game() {
           </div>
         ) : (
           <div className="vn-dialogue-box">
-            <h2>{scene?.speaker || "..."}</h2>
+            <div className="vn-dialogue-header">
+              <span className="vn-character-name">
+                {scene?.speaker || "Narrador"}
+              </span>
 
-            <p>{scene?.text || ""}</p>
+              <span className="vn-chapter">WRITTEN IN THE STARS</span>
+            </div>
+
+            <div className="vn-dialogue-text">
+              <p>{scene?.text || ""}</p>
+            </div>
 
             <div className="vn-choices">
               {choices.map((choice, index) => (
@@ -297,6 +311,8 @@ export default function Game() {
                 </button>
               ))}
             </div>
+
+            <div className="vn-dialogue-hint">✦ ESCOLHE O TEU DESTINO ✦</div>
           </div>
         )}
       </section>

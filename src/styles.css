@@ -734,3 +734,15 @@ h2 {
 .vn-camera-toggle svg {
   pointer-events: none;
 }
+.vn-choice.is-selected {
+  background: rgba(232, 191, 201, 0.2);
+  border-color: #e8bfc9;
+  box-shadow: 0 0 12px rgba(232, 191, 201, 0.2);
+  transform: translateX(5px);
+}
+
+.vn-choice:hover,
+.vn-choice.is-selected {
+  background: rgba(201, 130, 152, 0.2);
+  border-color: #e8bfc9;
+}
