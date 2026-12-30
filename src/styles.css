@@ -108,13 +108,17 @@ PÁGINA INICIAL
 }
 
 h1 {
-  font: 700 clamp(2.4rem, 6vw, 4.8rem)/1.08 "Playfair Display", serif;
+  font:
+    700 clamp(2.4rem, 6vw, 4.8rem)/1.08 "Playfair Display",
+    serif;
   margin: 10px 0 18px;
   color: #49382d;
 }
 
 h2 {
-  font: 600 1.4rem "Playfair Display", serif;
+  font:
+    600 1.4rem "Playfair Display",
+    serif;
   color: #654d3b;
 }
 
@@ -355,11 +359,7 @@ VISUAL NOVEL — ECRÃ E FUNDO
   inset: 0;
   z-index: 0;
   background-image:
-    linear-gradient(
-      180deg,
-      rgba(56, 38, 51, 0.05),
-      rgba(56, 38, 51, 0.65)
-    ),
+    linear-gradient(180deg, rgba(56, 38, 51, 0.05), rgba(56, 38, 51, 0.65)),
     url("/images/pink-room.png");
   background-size: cover;
   background-position: center;
@@ -465,10 +465,17 @@ VISUAL NOVEL — CAIXA DE DIÁLOGO
 }
 
 .vn-dialogue-box {
+  width: 100%;
+  height: 270px;
+  min-height: 270px;
+  box-sizing: border-box;
+
   padding: 22px 30px 24px;
+
   background: rgba(56, 38, 51, 0.96);
   border: 1px solid #d8b77e;
   border-radius: 5px;
+
   box-shadow: 0 12px 45px rgba(28, 21, 15, 0.3);
   backdrop-filter: blur(8px);
 }
@@ -539,7 +546,9 @@ VISUAL NOVEL — ESCOLHAS
   color: #fff3f5;
   text-align: left;
   cursor: pointer;
-  transition: background 0.2s ease, border-color 0.2s ease;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease;
 }
 
 .vn-choice:hover,
@@ -815,13 +824,10 @@ RESPONSIVIDADE
     height: 75%;
   }
 
-  .vn-dialogue-area {
-    width: 94vw;
-    bottom: 2%;
-  }
-
   .vn-dialogue-box {
-    padding: 16px 17px;
+    height: 270px;
+    min-height: 270px;
+    padding: 22px 20px 24px;
   }
 
   .vn-dialogue-text p {

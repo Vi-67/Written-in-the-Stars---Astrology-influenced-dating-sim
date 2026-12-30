@@ -398,7 +398,7 @@ export default function Game() {
           </div>
         </aside>
       )}
-      
+
       {/* Cursor controlado pela mão */}
       {controlMode === "camera" && handPosition && (
         <div
