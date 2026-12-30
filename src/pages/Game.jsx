@@ -370,7 +370,7 @@ export default function Game() {
               ))}
             </div> */}
 
-            <div className="vn-dialogue-hint">✦ ESCOLHE O TEU DESTINO ✦</div>
+            {/* <div className="vn-dialogue-hint">✦ ESCOLHE O TEU DESTINO ✦</div> */}
           </div>
         )}
       </section>
