@@ -1,8 +1,8 @@
 @import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap");
 
-/* ==============================
-   ESTILOS GERAIS
-============================== */
+/* =====================================
+   1. ESTILOS GERAIS
+===================================== */
 
 :root {
   font-family: "DM Sans", sans-serif;
@@ -11,15 +11,15 @@
   font-synthesis: none;
 }
 
+* {
+  box-sizing: border-box;
+}
+
 body {
   margin: 0;
   min-width: 320px;
   min-height: 100vh;
   background: #f8e8ec;
-}
-
-* {
-  box-sizing: border-box;
 }
 
 a {
@@ -32,6 +32,10 @@ input,
 select {
   font: inherit;
 }
+
+/* =====================================
+   2. ESTRUTURA DA APLICAÇÃO
+===================================== */
 
 .app-shell {
   min-height: 100vh;
@@ -90,6 +94,10 @@ footer {
   font-size: 0.8rem;
 }
 
+/* =====================================
+   3. PÁGINA INICIAL
+===================================== */
+
 .hero {
   min-height: 65vh;
   display: flex;
@@ -100,17 +108,13 @@ footer {
 }
 
 h1 {
-  font:
-    700 clamp(2.4rem, 6vw, 4.8rem)/1.08 "Playfair Display",
-    serif;
+  font: 700 clamp(2.4rem, 6vw, 4.8rem)/1.08 "Playfair Display", serif;
   margin: 10px 0 18px;
   color: #49382d;
 }
 
 h2 {
-  font:
-    600 1.4rem "Playfair Display",
-    serif;
+  font: 600 1.4rem "Playfair Display", serif;
   color: #654d3b;
 }
 
@@ -173,6 +177,10 @@ h2 {
   color: #786b5d;
   line-height: 1.7;
 }
+
+/* =====================================
+   4. ESTRUTURA DO JOGO
+===================================== */
 
 .game-layout {
   display: grid;
@@ -238,12 +246,20 @@ h2 {
   border-radius: 12px;
 }
 
+/* =====================================
+   5. TEXTOS AUXILIARES
+===================================== */
+
 .muted,
 .small-note {
   color: #8d7e6e;
   font-size: 0.85rem;
   line-height: 1.5;
 }
+
+/* =====================================
+   6. CÂMARA
+===================================== */
 
 .camera-panel {
   margin-top: 8px;
@@ -261,6 +277,10 @@ h2 {
   margin-top: 7px;
   color: #786b5d;
 }
+
+/* =====================================
+   7. DEFINIÇÕES
+===================================== */
 
 .settings {
   max-width: 620px;
@@ -289,6 +309,10 @@ h2 {
   align-items: center;
 }
 
+/* =====================================
+   8. RANKING
+===================================== */
+
 .ranking-list {
   padding-left: 24px;
 }
@@ -308,9 +332,9 @@ h2 {
   color: #8d7e6e;
 }
 
-/* ==============================
-   VISUAL NOVEL
-============================== */
+/* =====================================
+   9. VISUAL NOVEL — ECRÃ E FUNDO
+===================================== */
 
 .vn-screen {
   position: fixed;
@@ -331,12 +355,20 @@ h2 {
   inset: 0;
   z-index: 0;
   background-image:
-    linear-gradient(180deg, rgba(56, 38, 51, 0.05), rgba(56, 38, 51, 0.65)),
+    linear-gradient(
+      180deg,
+      rgba(56, 38, 51, 0.05),
+      rgba(56, 38, 51, 0.65)
+    ),
     url("/images/pink-room.png");
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
 }
+
+/* =====================================
+   10. VISUAL NOVEL — HUD
+===================================== */
 
 .vn-hud {
   position: absolute;
@@ -361,6 +393,10 @@ h2 {
   align-items: center;
 }
 
+/* =====================================
+   11. VISUAL NOVEL — PERSONAGEM
+===================================== */
+
 .vn-character-area {
   position: absolute;
   z-index: 1;
@@ -373,6 +409,16 @@ h2 {
   justify-content: center;
   align-items: flex-end;
   pointer-events: none;
+}
+
+.vn-character-sprite {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center bottom;
+  filter: drop-shadow(0 8px 18px rgba(56, 38, 51, 0.2));
+  animation: character-appear 0.8s ease-out both;
 }
 
 .vn-character-placeholder {
@@ -404,6 +450,10 @@ h2 {
   font-size: 0.7rem;
   letter-spacing: 0.08em;
 }
+
+/* =====================================
+   12. VISUAL NOVEL — CAIXA DE DIÁLOGO
+===================================== */
 
 .vn-dialogue-area {
   position: absolute;
@@ -457,6 +507,19 @@ h2 {
   line-height: 1.8;
 }
 
+.vn-dialogue-hint {
+  padding-top: 9px;
+  color: #f3eadc;
+  font-size: 0.62rem;
+  letter-spacing: 0.13em;
+  text-align: right;
+  text-shadow: 0 2px 6px #0009;
+}
+
+/* =====================================
+   13. VISUAL NOVEL — ESCOLHAS
+===================================== */
+
 .vn-choices {
   display: grid;
   gap: 9px;
@@ -476,19 +539,27 @@ h2 {
   color: #fff3f5;
   text-align: left;
   cursor: pointer;
-  transition:
-    background 0.2s ease,
-    border-color 0.2s ease;
+  transition: background 0.2s ease, border-color 0.2s ease;
 }
 
-.vn-choice:hover {
+.vn-choice:hover,
+.vn-choice.is-selected {
   background: rgba(201, 130, 152, 0.2);
   border-color: #e8bfc9;
+}
+
+.vn-choice.is-selected {
+  box-shadow: 0 0 12px rgba(232, 191, 201, 0.2);
+  transform: translateX(5px);
 }
 
 .vn-choice span {
   color: #e8bfc9;
 }
+
+/* =====================================
+   14. VISUAL NOVEL — BOTÕES FINAIS
+===================================== */
 
 .vn-actions {
   display: flex;
@@ -517,14 +588,9 @@ h2 {
   background: rgba(201, 130, 152, 0.2);
 }
 
-.vn-dialogue-hint {
-  padding-top: 9px;
-  color: #f3eadc;
-  font-size: 0.62rem;
-  letter-spacing: 0.13em;
-  text-align: right;
-  text-shadow: 0 2px 6px #0009;
-}
+/* =====================================
+   15. VISUAL NOVEL — CÂMARA
+===================================== */
 
 .vn-camera-widget {
   position: absolute;
@@ -546,9 +612,107 @@ h2 {
   border-radius: 6px;
 }
 
-/* ==============================
-   RESPONSIVIDADE
-============================== */
+/* =====================================
+   16. VISUAL NOVEL — CRÉDITO DA API
+===================================== */
+
+.vn-api-credit {
+  position: absolute;
+  z-index: 6;
+  top: 65px;
+  right: 18px;
+  width: auto;
+  max-width: max-content;
+  padding: 7px 12px;
+  background: rgba(56, 38, 51, 0.85);
+  color: #f8e8ec;
+  border: 1px solid rgba(232, 191, 201, 0.35);
+  border-radius: 20px;
+  font-size: 10px;
+  line-height: 1.4;
+  text-align: center;
+}
+
+.vn-api-credit a {
+  color: #e8bfc9;
+  text-decoration: underline;
+}
+
+/* =====================================
+   17. VISUAL NOVEL — CURSOR DA MÃO
+===================================== */
+
+.vn-hand-cursor {
+  position: absolute;
+  z-index: 20;
+  width: 34px;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform: translate(-50%, -50%);
+  color: #713f55;
+  background: #f8e8ec;
+  border: 2px solid #e8bfc9;
+  border-radius: 50%;
+  box-shadow: 0 0 12px rgba(232, 191, 201, 0.8);
+  pointer-events: none;
+  font-size: 19px;
+  will-change: left, top;
+}
+
+/* =====================================
+   18. VISUAL NOVEL — BOTÃO DA CÂMARA
+===================================== */
+
+.vn-camera-toggle {
+  position: absolute;
+  z-index: 20;
+  bottom: 24px;
+  left: 24px;
+  width: 52px;
+  height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #f8e8ec;
+  background: rgba(56, 38, 51, 0.95);
+  border: 1px solid #d8b77e;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.vn-camera-toggle:hover,
+.vn-camera-toggle.selected {
+  background: #713f55;
+  transform: scale(1.08);
+  box-shadow: 0 0 14px rgba(216, 183, 126, 0.5);
+}
+
+.vn-camera-toggle svg {
+  pointer-events: none;
+}
+
+/* =====================================
+   19. ANIMAÇÕES
+===================================== */
+
+@keyframes character-appear {
+  from {
+    opacity: 0;
+    transform: translateY(25px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* =====================================
+   20. RESPONSIVIDADE
+===================================== */
 
 @media (max-width: 800px) {
   .topbar {
@@ -607,142 +771,4 @@ h2 {
     left: 10px;
     width: 150px;
   }
-}
-
-.vn-character-sprite {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  object-position: center bottom;
-  filter: drop-shadow(0 8px 18px rgba(56, 38, 51, 0.2));
-  animation: character-appear 0.8s ease-out both;
-}
-
-@keyframes character-appear {
-  from {
-    opacity: 0;
-    transform: translateY(25px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.vn-api-credit {
-  position: absolute;
-  bottom: 8px;
-  right: 16px;
-  z-index: 6;
-  font-size: 10px;
-  color: rgba(255, 255, 255, 0.7);
-}
-
-.vn-api-credit a {
-  color: #e8bfc9;
-  text-decoration: underline;
-}
-
-.vn-api-credit {
-  position: absolute;
-  top: 65px;
-  right: 18px;
-  bottom: auto;
-  left: auto;
-  z-index: 6;
-
-  width: auto !important;
-  max-width: max-content;
-  padding: 7px 12px !important;
-
-  background: rgba(56, 38, 51, 0.85) !important;
-  color: #f8e8ec !important;
-
-  border: 1px solid rgba(232, 191, 201, 0.35);
-  border-radius: 20px;
-
-  font-size: 10px;
-  line-height: 1.4;
-  text-align: center;
-  box-shadow: none !important;
-}
-
-.vn-api-credit a {
-  color: #e8bfc9 !important;
-  text-decoration: underline;
-}
-
-.vn-hand-cursor {
-  position: absolute;
-  z-index: 20;
-  width: 34px;
-  height: 34px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transform: translate(-50%, -50%);
-  color: #713f55;
-  background: #f8e8ec;
-  border: 2px solid #e8bfc9;
-  border-radius: 50%;
-  box-shadow: 0 0 12px rgba(232, 191, 201, 0.8);
-  pointer-events: none;
-  font-size: 19px;
-  will-change: left, top;
-}
-
-.vn-choice.is-selected {
-  background: rgba(232, 191, 201, 0.2);
-  border-color: #e8bfc9;
-  box-shadow: 0 0 12px rgba(232, 191, 201, 0.2);
-  transform: translateX(5px);
-}
-
-.vn-camera-toggle {
-  position: absolute;
-  bottom: 24px;
-  left: 24px;
-  z-index: 20;
-
-  width: 52px;
-  height: 52px;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  color: #f8e8ec;
-  background: rgba(56, 38, 51, 0.95);
-
-  border: 1px solid #d8b77e;
-  border-radius: 50%;
-
-  cursor: pointer;
-
-  transition: 0.2s ease;
-}
-
-.vn-camera-toggle:hover,
-.vn-camera-toggle.selected {
-  background: #713f55;
-  transform: scale(1.08);
-  box-shadow: 0 0 14px rgba(216, 183, 126, 0.5);
-}
-
-.vn-camera-toggle svg {
-  pointer-events: none;
-}
-.vn-choice.is-selected {
-  background: rgba(232, 191, 201, 0.2);
-  border-color: #e8bfc9;
-  box-shadow: 0 0 12px rgba(232, 191, 201, 0.2);
-  transform: translateX(5px);
-}
-
-.vn-choice:hover,
-.vn-choice.is-selected {
-  background: rgba(201, 130, 152, 0.2);
-  border-color: #e8bfc9;
 }
