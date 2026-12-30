@@ -201,7 +201,7 @@ export default function Game() {
       <div className="vn-character-area">
         <img
           className="vn-character-sprite"
-          src="/Images/main-character.png"
+          src="/images/main-character.png" /* isto fica as vezes com i maisculo e por isso nao encontra a imagem */
           alt="Personagem principal"
         />
       </div>
