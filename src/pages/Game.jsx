@@ -6,7 +6,7 @@ import { story } from "../data/story";
 import { getAstrologyData } from "../services/astrologyApi";
 
 export default function Game() {
-  const { controlMode, setControlMode, score, setScore, saveScore } = useGame();
+  const { controlMode, setControlMode, score, setScore } = useGame();
 
   const [sceneId, setSceneId] = useState("start");
   const [astrology, setAstrology] = useState(null);
@@ -14,11 +14,15 @@ export default function Game() {
 
   const [selectedChoiceIndex, setSelectedChoiceIndex] = useState(0);
   const [handPosition, setHandPosition] = useState(null);
+  const [toggleButtonSelected, setToggleButtonSelected] = useState(false);
 
   const choiceRefs = useRef([]);
+  const toggleButtonRef = useRef(null);
+
   const selectedIndexRef = useRef(0);
   const smoothedHandRef = useRef(null);
   const lastHandSeenRef = useRef(0);
+  const toggleButtonHoveredRef = useRef(false);
 
   const scene = story[sceneId];
   const choices = scene?.choices || [];
@@ -38,12 +42,15 @@ export default function Game() {
 
   // Reiniciar a seleção quando muda a cena.
   useEffect(() => {
-    selectedIndexRef.current = 0;
-    setSelectedChoiceIndex(0);
+    selectedIndexRef.current = -1;
+    setSelectedChoiceIndex(-1);
     setHandPosition(null);
+    setToggleButtonSelected(false);
+    toggleButtonHoveredRef.current = false;
     choiceRefs.current = [];
   }, [sceneId]);
 
+  // Escolher uma opção narrativa.
   function choose(choice) {
     if (!choice || finished) return;
 
@@ -56,6 +63,7 @@ export default function Game() {
     setSceneId(choice.next);
   }
 
+  // Detetar a posição da mão e verificar os elementos.
   function handleHandMove(position) {
     if (!position) {
       const timeSinceLastDetection = Date.now() - lastHandSeenRef.current;
@@ -66,6 +74,9 @@ export default function Game() {
 
         selectedIndexRef.current = -1;
         setSelectedChoiceIndex(-1);
+
+        toggleButtonHoveredRef.current = false;
+        setToggleButtonSelected(false);
       }
 
       return;
@@ -88,11 +99,8 @@ export default function Game() {
       const dy = position.y - previous.y;
       const distance = Math.sqrt(dx * dx + dy * dy);
 
-      if (distance > 0.12) {
-        smoothing = 0.65;
-      } else if (distance < 0.015) {
-        smoothing = 0.12;
-      }
+      if (distance > 0.12) smoothing = 0.65;
+      else if (distance < 0.015) smoothing = 0.12;
     }
 
     const smoothPosition = previous
@@ -107,8 +115,36 @@ export default function Game() {
 
     const cursorX = smoothPosition.x * window.innerWidth;
     const cursorY = smoothPosition.y * window.innerHeight;
-
     const tolerance = 18;
+
+    // Primeiro: verificar o botão de alternar controlos.
+    const toggleButton = toggleButtonRef.current;
+
+    if (toggleButton) {
+      const rect = toggleButton.getBoundingClientRect();
+
+      const isOverToggle =
+        cursorX >= rect.left - tolerance &&
+        cursorX <= rect.right + tolerance &&
+        cursorY >= rect.top - tolerance &&
+        cursorY <= rect.bottom + tolerance;
+
+      if (isOverToggle) {
+        toggleButtonHoveredRef.current = true;
+        setToggleButtonSelected(true);
+
+        selectedIndexRef.current = -1;
+        setSelectedChoiceIndex(-1);
+
+        return;
+      }
+    }
+
+    // Se não estiver sobre o botão, retirar o destaque.
+    toggleButtonHoveredRef.current = false;
+    setToggleButtonSelected(false);
+
+    // Segundo: verificar as escolhas narrativas.
     let foundIndex = -1;
 
     choiceRefs.current.forEach((button, index) => {
@@ -127,30 +163,37 @@ export default function Game() {
       }
     });
 
-    if (foundIndex !== -1) {
-      selectedIndexRef.current = foundIndex;
-      setSelectedChoiceIndex(foundIndex);
-    } else {
-      selectedIndexRef.current = -1;
-      setSelectedChoiceIndex(-1);
-    }
+    selectedIndexRef.current = foundIndex;
+    setSelectedChoiceIndex(foundIndex);
   }
 
-  // Alternar entre câmara e rato/teclado
+  // Alternar entre câmara e rato/teclado.
   function toggleControlMode() {
-    setControlMode((currentMode) =>
-      currentMode === "camera" ? "mouse" : "camera",
-    );
+    toggleButtonHoveredRef.current = false;
+    setToggleButtonSelected(false);
 
     smoothedHandRef.current = null;
     lastHandSeenRef.current = 0;
+
     selectedIndexRef.current = -1;
 
     setHandPosition(null);
     setSelectedChoiceIndex(-1);
+
+    setControlMode((currentMode) =>
+      currentMode === "camera" ? "mouse" : "camera",
+    );
   }
 
+  // Confirmar com a boca.
   function handleConfirm() {
+    // Se a mão estiver sobre o botão de controlos.
+    if (toggleButtonHoveredRef.current) {
+      toggleControlMode();
+      return;
+    }
+
+    // Caso contrário, confirmar uma escolha narrativa.
     if (finished || choices.length === 0) return;
 
     const selectedChoice = choices[selectedIndexRef.current];
@@ -160,21 +203,29 @@ export default function Game() {
     }
   }
 
+  // Reiniciar o jogo.
   function restart() {
     setSceneId("start");
     setScore(0);
     setFinished(false);
-    setSelectedChoiceIndex(0);
-    selectedIndexRef.current = 0;
+
+    selectedIndexRef.current = -1;
+
+    setSelectedChoiceIndex(-1);
     setHandPosition(null);
+    setToggleButtonSelected(false);
+
+    toggleButtonHoveredRef.current = false;
+    smoothedHandRef.current = null;
+    lastHandSeenRef.current = 0;
   }
 
   return (
     <main className="vn-screen">
-      {/* Background */}
+      {/* Fundo */}
       <div className="vn-background" />
 
-      {/* HUD */}
+      {/* HUD superior */}
       <header className="vn-hud">
         <span>✦ Written in the Stars</span>
 
@@ -194,52 +245,6 @@ export default function Game() {
                 : "✦ Dados astrológicos locais"}
             </span>
           )}
-
-          {/* Botão de alternância */}
-          <button
-            type="button"
-            className="vn-camera-toggle"
-            onClick={toggleControlMode}
-            title={
-              controlMode === "camera" ? "Desligar câmara" : "Ativar câmara"
-            }
-            aria-label={
-              controlMode === "camera" ? "Desligar câmara" : "Ativar câmara"
-            }
-          >
-            {controlMode === "camera" ? (
-              <svg
-                viewBox="0 0 24 24"
-                width="21"
-                height="21"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                <rect x="3" y="6" width="13" height="12" rx="2" />
-                <path d="m16 10 5-3v10l-5-3" />
-              </svg>
-            ) : (
-              <svg
-                viewBox="0 0 24 24"
-                width="21"
-                height="21"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                <rect x="3" y="6" width="13" height="12" rx="2" />
-                <path d="m16 10 5-3v10l-5-3" />
-                <path d="m3 3 18 18" />
-              </svg>
-            )}
-          </button>
         </div>
       </header>
 
@@ -252,59 +257,48 @@ export default function Game() {
         />
       </div>
 
-      {/* Diálogo */}
+      {/* Caixa de diálogo */}
       <section className="vn-dialogue-area">
-        <div className="vn-dialogue-box">
-          <div className="vn-dialogue-header">
-            <span className="vn-character-name">{scene.character}</span>
+        {finished ? (
+          <div className="vn-dialogue-box">
+            <h2>O fim da nossa história</h2>
 
-            <span className="vn-chapter">✦ CAPÍTULO 01</span>
-          </div>
+            <p>As estrelas guardam tudo aquilo que vivemos.</p>
 
-          <div className="vn-dialogue-text">
-            <p>{scene.text}</p>
-          </div>
+            <p>Pontuação final: {score}</p>
 
-          {finished || choices.length === 0 ? (
-            <div className="vn-actions">
+            <div className="vn-choices">
               <button onClick={restart}>Jogar novamente</button>
-
-              <button onClick={() => saveScore(score)}>
-                Guardar pontuação
-              </button>
 
               <Link to="/ranking">Ver ranking</Link>
             </div>
-          ) : (
+          </div>
+        ) : (
+          <div className="vn-dialogue-box">
+            <h2>{scene?.speaker || "..."}</h2>
+
+            <p>{scene?.text || ""}</p>
+
             <div className="vn-choices">
               {choices.map((choice, index) => (
                 <button
+                  key={index}
                   ref={(element) => {
                     choiceRefs.current[index] = element;
                   }}
-                  className={`vn-choice ${
-                    selectedChoiceIndex === index ? "is-selected" : ""
-                  }`}
-                  key={`${sceneId}-${index}`}
-                  onMouseEnter={() => {
-                    selectedIndexRef.current = index;
-                    setSelectedChoiceIndex(index);
-                  }}
+                  className={
+                    selectedChoiceIndex === index
+                      ? "vn-choice is-selected"
+                      : "vn-choice"
+                  }
                   onClick={() => choose(choice)}
                 >
-                  {choice.label}
-                  <span>→</span>
+                  {choice.text}
                 </button>
               ))}
             </div>
-          )}
-        </div>
-
-        <div className="vn-dialogue-hint">
-          {controlMode === "camera"
-            ? "APONTA PARA ESCOLHER · ABRE A BOCA PARA CONFIRMAR"
-            : "RATO / TECLADO"}
-        </div>
+          </div>
+        )}
       </section>
 
       {/* Cursor da mão */}
@@ -320,16 +314,69 @@ export default function Game() {
         </div>
       )}
 
-      {/* Câmara: só existe no modo camera */}
+      {/* Câmara */}
       {controlMode === "camera" && (
         <aside className="vn-camera-widget">
           <CameraSetup onHandMove={handleHandMove} onConfirm={handleConfirm} />
         </aside>
       )}
 
-      {/* Atribuição da API */}
+      {/* Botão para alternar os controlos */}
+      <button
+        ref={toggleButtonRef}
+        type="button"
+        className={`vn-camera-toggle ${toggleButtonSelected ? "selected" : ""}`}
+        onClick={toggleControlMode}
+        title={
+          controlMode === "camera"
+            ? "Mudar para rato e teclado"
+            : "Mudar para câmara"
+        }
+        aria-label={
+          controlMode === "camera"
+            ? "Mudar para rato e teclado"
+            : "Mudar para câmara"
+        }
+      >
+        {controlMode === "camera" ? (
+          // Câmara ativa: mostrar câmara cortada.
+          <svg
+            viewBox="0 0 24 24"
+            width="23"
+            height="23"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <rect x="3" y="6" width="13" height="12" rx="2" />
+            <path d="m16 10 5-3v10l-5-3" />
+            <path d="M3 3 21 21" />
+          </svg>
+        ) : (
+          // Câmara desligada: mostrar câmara normal.
+          <svg
+            viewBox="0 0 24 24"
+            width="23"
+            height="23"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <rect x="3" y="6" width="13" height="12" rx="2" />
+            <path d="m16 10 5-3v10l-5-3" />
+          </svg>
+        )}
+      </button>
+
+      {/* Crédito da API */}
       <div className="vn-api-credit">
-        ✦ Powered by{" "}
+        Powered by{" "}
         <a
           href="https://freehoroscopeapi.com/free-astrology-api"
           target="_blank"
