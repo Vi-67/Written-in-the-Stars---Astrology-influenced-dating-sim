@@ -5,11 +5,7 @@ import {
   HandLandmarker,
 } from "@mediapipe/tasks-vision";
 
-export function useCameraDetection({
-  enabled = true,
-  onHandMove,
-  onConfirm,
-}) {
+export function useCameraDetection({ enabled = true, onHandMove, onConfirm }) {
   const videoRef = useRef(null);
   const handRef = useRef(null);
   const faceRef = useRef(null);
@@ -133,6 +129,10 @@ export function useCameraDetection({
 
           const now = performance.now();
 
+          if (!handRef.current || !faceRef.current) {
+            return;
+          }
+
           // 1. DETEÇÃO DA MÃO
 
           const hands = handRef.current.detectForVideo(video, now);
@@ -182,9 +182,7 @@ export function useCameraDetection({
 
               if (mouthOpen !== lastMouthVisible) {
                 lastMouthVisible = mouthOpen;
-                setMouthStatus(
-                  mouthOpen ? "Boca aberta" : "Boca fechada",
-                );
+                setMouthStatus(mouthOpen ? "Boca aberta" : "Boca fechada");
               }
 
               if (
@@ -209,8 +207,7 @@ export function useCameraDetection({
                 nodBaselineRef.current = relativeNoseY;
               }
 
-              const difference =
-                relativeNoseY - nodBaselineRef.current;
+              const difference = relativeNoseY - nodBaselineRef.current;
 
               if (difference > 0.035) {
                 nodStartedRef.current = true;
@@ -229,8 +226,7 @@ export function useCameraDetection({
 
               if (!nodStartedRef.current) {
                 nodBaselineRef.current =
-                  nodBaselineRef.current * 0.98 +
-                  relativeNoseY * 0.02;
+                  nodBaselineRef.current * 0.98 + relativeNoseY * 0.02;
               }
 
               setMouthStatus("Confirmação por movimento da cabeça");
