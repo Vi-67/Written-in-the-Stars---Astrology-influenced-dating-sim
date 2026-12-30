@@ -1,7 +1,7 @@
 @import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap");
 
 /* =====================================
-   1. ESTILOS GERAIS
+ESTILOS GERAIS
 ===================================== */
 
 :root {
@@ -34,7 +34,7 @@ select {
 }
 
 /* =====================================
-   2. ESTRUTURA DA APLICAÇÃO
+ESTRUTURA DA APLICAÇÃO
 ===================================== */
 
 .app-shell {
@@ -95,7 +95,7 @@ footer {
 }
 
 /* =====================================
-   3. PÁGINA INICIAL
+PÁGINA INICIAL
 ===================================== */
 
 .hero {
@@ -179,7 +179,7 @@ h2 {
 }
 
 /* =====================================
-   4. ESTRUTURA DO JOGO
+ESTRUTURA DO JOGO
 ===================================== */
 
 .game-layout {
@@ -247,7 +247,7 @@ h2 {
 }
 
 /* =====================================
-   5. TEXTOS AUXILIARES
+TEXTOS AUXILIARES
 ===================================== */
 
 .muted,
@@ -258,7 +258,7 @@ h2 {
 }
 
 /* =====================================
-   6. CÂMARA
+CÂMARA
 ===================================== */
 
 .camera-panel {
@@ -279,7 +279,7 @@ h2 {
 }
 
 /* =====================================
-   7. DEFINIÇÕES
+DEFINIÇÕES
 ===================================== */
 
 .settings {
@@ -310,7 +310,7 @@ h2 {
 }
 
 /* =====================================
-   8. RANKING
+RANKING
 ===================================== */
 
 .ranking-list {
@@ -333,7 +333,7 @@ h2 {
 }
 
 /* =====================================
-   9. VISUAL NOVEL — ECRÃ E FUNDO
+VISUAL NOVEL — ECRÃ E FUNDO
 ===================================== */
 
 .vn-screen {
@@ -367,7 +367,7 @@ h2 {
 }
 
 /* =====================================
-   10. VISUAL NOVEL — HUD
+VISUAL NOVEL — HUD
 ===================================== */
 
 .vn-hud {
@@ -394,7 +394,7 @@ h2 {
 }
 
 /* =====================================
-   11. VISUAL NOVEL — PERSONAGEM
+VISUAL NOVEL — PERSONAGEM
 ===================================== */
 
 .vn-character-area {
@@ -452,7 +452,7 @@ h2 {
 }
 
 /* =====================================
-   12. VISUAL NOVEL — CAIXA DE DIÁLOGO
+VISUAL NOVEL — CAIXA DE DIÁLOGO
 ===================================== */
 
 .vn-dialogue-area {
@@ -517,7 +517,7 @@ h2 {
 }
 
 /* =====================================
-   13. VISUAL NOVEL — ESCOLHAS
+VISUAL NOVEL — ESCOLHAS
 ===================================== */
 
 .vn-choices {
@@ -558,7 +558,7 @@ h2 {
 }
 
 /* =====================================
-   14. VISUAL NOVEL — BOTÕES FINAIS
+VISUAL NOVEL — BOTÕES FINAIS
 ===================================== */
 
 .vn-actions {
@@ -589,7 +589,7 @@ h2 {
 }
 
 /* =====================================
-   15. VISUAL NOVEL — CÂMARA
+VISUAL NOVEL — CÂMARA
 ===================================== */
 
 .vn-camera-widget {
@@ -613,7 +613,7 @@ h2 {
 }
 
 /* =====================================
-   16. VISUAL NOVEL — CRÉDITO DA API
+VISUAL NOVEL — CRÉDITO DA API
 ===================================== */
 
 .vn-api-credit {
@@ -639,7 +639,7 @@ h2 {
 }
 
 /* =====================================
-   17. VISUAL NOVEL — CURSOR DA MÃO
+VISUAL NOVEL — CURSOR DA MÃO
 ===================================== */
 
 .vn-hand-cursor {
@@ -662,7 +662,7 @@ h2 {
 }
 
 /* =====================================
-   18. VISUAL NOVEL — BOTÃO DA CÂMARA
+VISUAL NOVEL — BOTÃO DA CÂMARA
 ===================================== */
 
 .vn-camera-toggle {
@@ -695,7 +695,7 @@ h2 {
 }
 
 /* =====================================
-   19. ANIMAÇÕES
+ANIMAÇÕES
 ===================================== */
 
 @keyframes character-appear {
@@ -711,7 +711,7 @@ h2 {
 }
 
 /* =====================================
-   20. RESPONSIVIDADE
+RESPONSIVIDADE
 ===================================== */
 
 @media (max-width: 800px) {

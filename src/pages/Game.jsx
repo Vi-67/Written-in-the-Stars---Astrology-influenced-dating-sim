@@ -1,38 +1,58 @@
+
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
+
 import CameraSetup from "../components/CameraSetup";
 import { useGame } from "../context/GameContext";
 import { story } from "../data/story";
 import { getAstrologyData } from "../services/astrologyApi";
 
 export default function Game() {
+  // =====================================
+  // CONTEXTO E ESTADOS
+  // =====================================
+
   const { controlMode, setControlMode, score, setScore } = useGame();
 
   const [sceneId, setSceneId] = useState("start");
   const [astrology, setAstrology] = useState(null);
   const [finished, setFinished] = useState(false);
 
-  const [selectedChoiceIndex, setSelectedChoiceIndex] = useState(0);
+  const [selectedChoiceIndex, setSelectedChoiceIndex] = useState(-1);
   const [handPosition, setHandPosition] = useState(null);
   const [toggleButtonSelected, setToggleButtonSelected] = useState(false);
+
+  // =====================================
+  // REFERÊNCIAS
+  // =====================================
 
   const choiceRefs = useRef([]);
   const toggleButtonRef = useRef(null);
 
-  const selectedIndexRef = useRef(0);
+  const selectedIndexRef = useRef(-1);
   const smoothedHandRef = useRef(null);
   const lastHandSeenRef = useRef(0);
   const toggleButtonHoveredRef = useRef(false);
 
+  // =====================================
+  // DADOS DA CENA ATUAL
+  // =====================================
+
   const scene = story[sceneId];
   const choices = scene?.choices || [];
 
-  // Carregar dados astrológicos.
+  // =====================================
+  // EFEITOS
+  // =====================================
+
+  // Carregar os dados astrológicos.
   useEffect(() => {
     let active = true;
 
     getAstrologyData().then((data) => {
-      if (active) setAstrology(data);
+      if (active) {
+        setAstrology(data);
+      }
     });
 
     return () => {
@@ -44,11 +64,30 @@ export default function Game() {
   useEffect(() => {
     selectedIndexRef.current = -1;
     setSelectedChoiceIndex(-1);
+
     setHandPosition(null);
     setToggleButtonSelected(false);
+
     toggleButtonHoveredRef.current = false;
     choiceRefs.current = [];
   }, [sceneId]);
+
+  // =====================================
+  // FUNÇÕES AUXILIARES
+  // =====================================
+
+  // Limpar a posição e a seleção da mão.
+  function resetHandSelection() {
+    smoothedHandRef.current = null;
+    lastHandSeenRef.current = 0;
+
+    selectedIndexRef.current = -1;
+    toggleButtonHoveredRef.current = false;
+
+    setHandPosition(null);
+    setSelectedChoiceIndex(-1);
+    setToggleButtonSelected(false);
+  }
 
   // Escolher uma opção narrativa.
   function choose(choice) {
@@ -63,30 +102,31 @@ export default function Game() {
     setSceneId(choice.next);
   }
 
-  // Detetar a posição da mão e verificar os elementos.
+  // =====================================
+  // CONTROLO DA MÃO
+  // =====================================
+
   function handleHandMove(position) {
+    // Verificar se a mão deixou de ser detetada.
     if (!position) {
-      const timeSinceLastDetection = Date.now() - lastHandSeenRef.current;
+      const timeSinceLastDetection =
+        Date.now() - lastHandSeenRef.current;
 
       if (timeSinceLastDetection > 350) {
-        smoothedHandRef.current = null;
-        setHandPosition(null);
-
-        selectedIndexRef.current = -1;
-        setSelectedChoiceIndex(-1);
-
-        toggleButtonHoveredRef.current = false;
-        setToggleButtonSelected(false);
+        resetHandSelection();
       }
 
       return;
     }
 
+    // Suavizar o movimento da mão.
     const previous = smoothedHandRef.current;
 
-    const timeSinceLastDetection = Date.now() - lastHandSeenRef.current;
+    const timeSinceLastDetection =
+      Date.now() - lastHandSeenRef.current;
 
-    const handJustReturned = !previous || timeSinceLastDetection > 350;
+    const handJustReturned =
+      !previous || timeSinceLastDetection > 350;
 
     lastHandSeenRef.current = Date.now();
 
@@ -97,10 +137,14 @@ export default function Game() {
     } else if (previous) {
       const dx = position.x - previous.x;
       const dy = position.y - previous.y;
+
       const distance = Math.sqrt(dx * dx + dy * dy);
 
-      if (distance > 0.12) smoothing = 0.65;
-      else if (distance < 0.015) smoothing = 0.12;
+      if (distance > 0.12) {
+        smoothing = 0.65;
+      } else if (distance < 0.015) {
+        smoothing = 0.12;
+      }
     }
 
     const smoothPosition = previous
@@ -113,11 +157,13 @@ export default function Game() {
     smoothedHandRef.current = smoothPosition;
     setHandPosition(smoothPosition);
 
+    // Converter as coordenadas da mão em píxeis.
     const cursorX = smoothPosition.x * window.innerWidth;
     const cursorY = smoothPosition.y * window.innerHeight;
+
     const tolerance = 18;
 
-    // Primeiro: verificar o botão de alternar controlos.
+    // Primeiro, verificar o botão de alternar controlos.
     const toggleButton = toggleButtonRef.current;
 
     if (toggleButton) {
@@ -140,11 +186,11 @@ export default function Game() {
       }
     }
 
-    // Se não estiver sobre o botão, retirar o destaque.
+    // Se a mão sair do botão, retirar o destaque.
     toggleButtonHoveredRef.current = false;
     setToggleButtonSelected(false);
 
-    // Segundo: verificar as escolhas narrativas.
+    // Verificar as opções narrativas.
     let foundIndex = -1;
 
     choiceRefs.current.forEach((button, index) => {
@@ -167,25 +213,22 @@ export default function Game() {
     setSelectedChoiceIndex(foundIndex);
   }
 
-  // Alternar entre câmara e rato/teclado.
+  // =====================================
+  // ALTERNAR OS CONTROLos
+  // =====================================
+
   function toggleControlMode() {
-    toggleButtonHoveredRef.current = false;
-    setToggleButtonSelected(false);
-
-    smoothedHandRef.current = null;
-    lastHandSeenRef.current = 0;
-
-    selectedIndexRef.current = -1;
-
-    setHandPosition(null);
-    setSelectedChoiceIndex(-1);
+    resetHandSelection();
 
     setControlMode((currentMode) =>
-      currentMode === "camera" ? "mouse" : "camera",
+      currentMode === "camera" ? "mouse" : "camera"
     );
   }
 
-  // Confirmar com a boca.
+  // =====================================
+  // CONFIRMAR UMA ESCOLHA
+  // =====================================
+
   function handleConfirm() {
     // Se a mão estiver sobre o botão de controlos.
     if (toggleButtonHoveredRef.current) {
@@ -193,7 +236,7 @@ export default function Game() {
       return;
     }
 
-    // Caso contrário, confirmar uma escolha narrativa.
+    // Não confirmar se o jogo já terminou.
     if (finished || choices.length === 0) return;
 
     const selectedChoice = choices[selectedIndexRef.current];
@@ -203,25 +246,25 @@ export default function Game() {
     }
   }
 
-  // Reiniciar o jogo.
+  // =====================================
+  // REINICIAR O JOGO
+  // =====================================
+
   function restart() {
     setSceneId("start");
     setScore(0);
     setFinished(false);
 
-    selectedIndexRef.current = -1;
-
-    setSelectedChoiceIndex(-1);
-    setHandPosition(null);
-    setToggleButtonSelected(false);
-
-    toggleButtonHoveredRef.current = false;
-    smoothedHandRef.current = null;
-    lastHandSeenRef.current = 0;
+    resetHandSelection();
   }
+
+  // =====================================
+  // INTERFACE DO JOGO
+  // =====================================
 
   return (
     <main className="vn-screen">
+
       {/* Fundo */}
       <div className="vn-background" />
 
@@ -258,13 +301,15 @@ export default function Game() {
       </div>
 
       {/* Caixa de diálogo */}
-
-      {/* Caixa de diálogo */}
       <section className="vn-dialogue-area">
         {finished ? (
+          // Ecrã final
           <div className="vn-dialogue-box">
             <div className="vn-dialogue-header">
-              <span className="vn-character-name">Written in the Stars</span>
+              <span className="vn-character-name">
+                Written in the Stars
+              </span>
+
               <span className="vn-chapter">FINAL</span>
             </div>
 
@@ -274,19 +319,26 @@ export default function Game() {
             </div>
 
             <div className="vn-actions">
-              <button onClick={restart}>Jogar novamente</button>
+              <button onClick={restart}>
+                Jogar novamente
+              </button>
 
-              <Link to="/ranking">Ver ranking</Link>
+              <Link to="/ranking">
+                Ver ranking
+              </Link>
             </div>
           </div>
         ) : (
+          // Diálogo e escolhas narrativas
           <div className="vn-dialogue-box">
             <div className="vn-dialogue-header">
               <span className="vn-character-name">
                 {scene?.speaker || "Narrador"}
               </span>
 
-              <span className="vn-chapter">WRITTEN IN THE STARS</span>
+              <span className="vn-chapter">
+                WRITTEN IN THE STARS
+              </span>
             </div>
 
             <div className="vn-dialogue-text">
@@ -312,12 +364,14 @@ export default function Game() {
               ))}
             </div>
 
-            <div className="vn-dialogue-hint">✦ ESCOLHE O TEU DESTINO ✦</div>
+            <div className="vn-dialogue-hint">
+              ✦ ESCOLHE O TEU DESTINO ✦
+            </div>
           </div>
         )}
       </section>
 
-      {/* Cursor da mão */}
+      {/* Cursor controlado pela mão */}
       {controlMode === "camera" && handPosition && (
         <div
           className="vn-hand-cursor"
@@ -330,10 +384,13 @@ export default function Game() {
         </div>
       )}
 
-      {/* Câmara */}
+      {/* Câmara e deteção */}
       {controlMode === "camera" && (
         <aside className="vn-camera-widget">
-          <CameraSetup onHandMove={handleHandMove} onConfirm={handleConfirm} />
+          <CameraSetup
+            onHandMove={handleHandMove}
+            onConfirm={handleConfirm}
+          />
         </aside>
       )}
 
@@ -341,7 +398,9 @@ export default function Game() {
       <button
         ref={toggleButtonRef}
         type="button"
-        className={`vn-camera-toggle ${toggleButtonSelected ? "selected" : ""}`}
+        className={`vn-camera-toggle ${
+          toggleButtonSelected ? "selected" : ""
+        }`}
         onClick={toggleControlMode}
         title={
           controlMode === "camera"
@@ -355,7 +414,7 @@ export default function Game() {
         }
       >
         {controlMode === "camera" ? (
-          // Câmara ativa: mostrar câmara cortada.
+          // Câmara ativa: ícone de câmara cortada.
           <svg
             viewBox="0 0 24 24"
             width="23"
@@ -372,7 +431,7 @@ export default function Game() {
             <path d="M3 3 21 21" />
           </svg>
         ) : (
-          // Câmara desligada: mostrar câmara normal.
+          // Câmara desligada: ícone de câmara normal.
           <svg
             viewBox="0 0 24 24"
             width="23"
@@ -401,6 +460,7 @@ export default function Game() {
           FreeHoroscopeAPI
         </a>
       </div>
+
     </main>
   );
 }
