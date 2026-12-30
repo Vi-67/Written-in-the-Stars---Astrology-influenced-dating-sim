@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useGame } from "../context/GameContext";
 import { story } from "../data/story";
 import { getAstrologyData } from "../services/astrologyApi";
@@ -13,21 +13,18 @@ import CameraWidget from "../components/CameraWidget.jsx";
 import { useCameraControls } from "../hooks/useCameraControls.js";
 
 export default function Game() {
-  // CONTEXTO E ESTADOS
-
   const { controlMode, setControlMode, score, setScore, saveScore } = useGame();
 
   const [sceneId, setSceneId] = useState("start");
   const [astrology, setAstrology] = useState(null);
   const [finished, setFinished] = useState(false);
 
-  // DADOS DA CENA ATUAL
+  const scoreSavedRef = useRef(false);
 
   const scene = story[sceneId];
   const choices = scene?.choices || [];
 
-  // CARREGAR DADOS ASTROLÓGICOS
-
+  // Carregar dados astrológicos.
   useEffect(() => {
     let active = true;
 
@@ -42,8 +39,7 @@ export default function Game() {
     };
   }, []);
 
-  // ESCOLHER UMA OPÇÃO NARRATIVA
-
+  // Escolher uma opção narrativa.
   function choose(choice) {
     if (!choice || finished) return;
 
@@ -52,15 +48,18 @@ export default function Game() {
     setScore(finalScore);
 
     if (choice.next === "ending") {
+      if (!scoreSavedRef.current) {
+        scoreSavedRef.current = true;
+        saveScore(finalScore);
+      }
+
       setFinished(true);
-      saveScore(finalScore);
     }
 
     setSceneId(choice.next);
   }
 
-  // CONTROLAR A CÂMARA
-
+  // Controlar a câmara.
   const {
     selectedChoiceIndex,
     handPosition,
@@ -79,17 +78,16 @@ export default function Game() {
     sceneId,
   });
 
-  // REINICIAR O JOGO
-
+  // Reiniciar o jogo.
   function restart() {
+    scoreSavedRef.current = false;
+
     setSceneId("start");
     setScore(0);
     setFinished(false);
 
     resetHandSelection();
   }
-
-  // INTERFACE DO JOGO
 
   return (
     <main className="vn-screen">
