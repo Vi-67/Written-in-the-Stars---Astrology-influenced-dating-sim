@@ -1,9 +1,8 @@
 const API_URL = "https://freehoroscopeapi.com/api/v1/planetary-positions";
 
-const FALLBACK_DATA = {
-  datetime: new Date().toISOString(),
-  zodiac: "tropical",
-  bodies: {
+// Dados locais utilizados caso a API não esteja disponível.
+function getFallbackData() {
+  const bodies = {
     moon: {
       sign: "Cancer",
       degrees_in_sign: 12,
@@ -19,15 +18,33 @@ const FALLBACK_DATA = {
       degrees_in_sign: 20,
       retrograde: false,
     },
-  },
-};
+  };
 
-// Interpreta as posições astrológicas como estados emocionais
-// para utilização narrativa no jogo.
+  return {
+    datetime: new Date().toISOString(),
+    zodiac: "tropical",
+    bodies,
+    ...determineMood(bodies),
+    source: "fallback",
+  };
+}
+
+// Interpretar as posições astrológicas como estados emocionais.
 function determineMood(bodies) {
-  const moonSign = bodies?.moon?.sign?.toLowerCase();
-  const venusSign = bodies?.venus?.sign?.toLowerCase();
-  const marsSign = bodies?.mars?.sign?.toLowerCase();
+  const moonSign =
+    typeof bodies?.moon?.sign === "string"
+      ? bodies.moon.sign.toLowerCase()
+      : "";
+
+  const venusSign =
+    typeof bodies?.venus?.sign === "string"
+      ? bodies.venus.sign.toLowerCase()
+      : "";
+
+  const marsSign =
+    typeof bodies?.mars?.sign === "string"
+      ? bodies.mars.sign.toLowerCase()
+      : "";
 
   if (["cancer", "pisces", "scorpio"].includes(moonSign)) {
     return {
@@ -60,12 +77,21 @@ function determineMood(bodies) {
   };
 }
 
+// Obter dados astrológicos da API externa.
 export async function getAstrologyData() {
+  const controller = new AbortController();
+
+  const timeout = setTimeout(() => {
+    controller.abort();
+  }, 10000);
+
   try {
-    const response = await fetch(`${API_URL}?zodiac=tropical`);
+    const response = await fetch(`${API_URL}?zodiac=tropical`, {
+      signal: controller.signal,
+    });
 
     if (!response.ok) {
-      throw new Error("A API de astrologia não respondeu.");
+      throw new Error(`Erro na API: ${response.status}`);
     }
 
     const data = await response.json();
@@ -82,10 +108,8 @@ export async function getAstrologyData() {
   } catch (error) {
     console.warn("A utilizar dados astrológicos locais:", error);
 
-    return {
-      ...FALLBACK_DATA,
-      ...determineMood(FALLBACK_DATA.bodies),
-      source: "fallback",
-    };
+    return getFallbackData();
+  } finally {
+    clearTimeout(timeout);
   }
 }
