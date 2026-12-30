@@ -15,7 +15,7 @@ import { useCameraControls } from "../hooks/useCameraControls.js";
 export default function Game() {
   // CONTEXTO E ESTADOS
 
-  const { controlMode, setControlMode, score, setScore } = useGame();
+  const { controlMode, setControlMode, score, setScore, saveScore } = useGame();
 
   const [sceneId, setSceneId] = useState("start");
   const [astrology, setAstrology] = useState(null);
@@ -47,10 +47,13 @@ export default function Game() {
   function choose(choice) {
     if (!choice || finished) return;
 
-    setScore((value) => value + (choice.points || 0));
+    const finalScore = score + (choice.points || 0);
+
+    setScore(finalScore);
 
     if (choice.next === "ending") {
       setFinished(true);
+      saveScore(finalScore);
     }
 
     setSceneId(choice.next);
@@ -127,10 +130,7 @@ export default function Game() {
 
       {/* Câmara e deteção */}
       {controlMode === "camera" && (
-        <CameraWidget
-          onHandMove={handleHandMove}
-          onConfirm={handleConfirm}
-        />
+        <CameraWidget onHandMove={handleHandMove} onConfirm={handleConfirm} />
       )}
 
       {/* Botão para alternar os controlos */}

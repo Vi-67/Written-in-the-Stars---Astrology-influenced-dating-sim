@@ -1,4 +1,6 @@
+
 import { useGame } from "../context/GameContext";
+
 export default function Settings() {
   const {
     playerName,
@@ -8,18 +10,27 @@ export default function Settings() {
     soundEnabled,
     setSoundEnabled,
   } = useGame();
+
+  function handleNameChange(event) {
+    setPlayerName(event.target.value.slice(0, 24));
+  }
+
   return (
     <section className="panel settings">
       <p className="eyebrow">PERSONALIZAÇÃO</p>
       <h1>Definições</h1>
+
       <label>
         Nome do jogador
         <input
+          type="text"
           value={playerName}
-          onChange={(event) => setPlayerName(event.target.value)}
+          onChange={handleNameChange}
           maxLength={24}
+          placeholder="Introduz o teu nome"
         />
       </label>
+
       <label>
         Modo de controlo
         <select
@@ -30,6 +41,7 @@ export default function Settings() {
           <option value="camera">Câmara (mãos e rosto)</option>
         </select>
       </label>
+
       <label className="inline-label">
         <input
           type="checkbox"
