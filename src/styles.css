@@ -557,6 +557,68 @@ VISUAL NOVEL — ESCOLHAS
   color: #e8bfc9;
 }
 
+/* OPÇÕES DE ESCOLHA - painel */
+
+.vn-choices-panel {
+  position: absolute;
+
+  top: 38%;
+  right: 7%;
+
+  transform: translateY(-50%);
+
+  width: min(280px, 24vw);
+
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+
+  z-index: 4;
+}
+
+.vn-choices-title {
+  color: #d8b77e;
+  font-size: 11px;
+  letter-spacing: 2px;
+  text-align: center;
+  font-weight: bold;
+}
+
+.vn-choices-panel .vn-choices {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.vn-choices-panel .vn-choice {
+  width: 100%;
+  min-height: 55px;
+
+  padding: 14px 18px;
+
+  background: rgba(56, 38, 51, 0.94);
+  color: #f8e8ec;
+
+  border: 1px solid #c98298;
+  border-radius: 10px;
+
+  font-size: 14px;
+  text-align: center;
+
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.vn-choices-panel .vn-choice:hover,
+.vn-choices-panel .vn-choice.is-selected {
+  background: #e8bfc9;
+  color: #382633;
+  border-color: #d8b77e;
+
+  transform: scale(1.04);
+  box-shadow: 0 0 15px rgba(216, 183, 126, 0.35);
+}
+
 /* =====================================
 VISUAL NOVEL — BOTÕES FINAIS
 ===================================== */

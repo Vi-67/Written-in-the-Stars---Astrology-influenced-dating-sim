@@ -1,4 +1,3 @@
-
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 
@@ -109,8 +108,7 @@ export default function Game() {
   function handleHandMove(position) {
     // Verificar se a mão deixou de ser detetada.
     if (!position) {
-      const timeSinceLastDetection =
-        Date.now() - lastHandSeenRef.current;
+      const timeSinceLastDetection = Date.now() - lastHandSeenRef.current;
 
       if (timeSinceLastDetection > 350) {
         resetHandSelection();
@@ -122,11 +120,9 @@ export default function Game() {
     // Suavizar o movimento da mão.
     const previous = smoothedHandRef.current;
 
-    const timeSinceLastDetection =
-      Date.now() - lastHandSeenRef.current;
+    const timeSinceLastDetection = Date.now() - lastHandSeenRef.current;
 
-    const handJustReturned =
-      !previous || timeSinceLastDetection > 350;
+    const handJustReturned = !previous || timeSinceLastDetection > 350;
 
     lastHandSeenRef.current = Date.now();
 
@@ -157,9 +153,28 @@ export default function Game() {
     smoothedHandRef.current = smoothPosition;
     setHandPosition(smoothPosition);
 
-    // Converter as coordenadas da mão em píxeis.
-    const cursorX = smoothPosition.x * window.innerWidth;
-    const cursorY = smoothPosition.y * window.innerHeight;
+    // Zona central da câmara usada para controlar o jogo
+    const minX = 0.18;
+    const maxX = 0.82;
+    const minY = 0.15;
+    const maxY = 0.85;
+
+    // Converter a posição da mão para o ecrã inteiro
+    const controlX = Math.max(
+      0,
+      Math.min(1, (smoothPosition.x - minX) / (maxX - minX)),
+    );
+
+    const controlY = Math.max(
+      0,
+      Math.min(1, (smoothPosition.y - minY) / (maxY - minY)),
+    );
+
+    // Atualizar a posição visual do cursor
+    setHandPosition({ x: controlX, y: controlY });
+
+    const cursorX = controlX * window.innerWidth;
+    const cursorY = controlY * window.innerHeight;
 
     const tolerance = 18;
 
@@ -221,7 +236,7 @@ export default function Game() {
     resetHandSelection();
 
     setControlMode((currentMode) =>
-      currentMode === "camera" ? "mouse" : "camera"
+      currentMode === "camera" ? "mouse" : "camera",
     );
   }
 
@@ -264,7 +279,6 @@ export default function Game() {
 
   return (
     <main className="vn-screen">
-
       {/* Fundo */}
       <div className="vn-background" />
 
@@ -306,9 +320,7 @@ export default function Game() {
           // Ecrã final
           <div className="vn-dialogue-box">
             <div className="vn-dialogue-header">
-              <span className="vn-character-name">
-                Written in the Stars
-              </span>
+              <span className="vn-character-name">Written in the Stars</span>
 
               <span className="vn-chapter">FINAL</span>
             </div>
@@ -319,13 +331,9 @@ export default function Game() {
             </div>
 
             <div className="vn-actions">
-              <button onClick={restart}>
-                Jogar novamente
-              </button>
+              <button onClick={restart}>Jogar novamente</button>
 
-              <Link to="/ranking">
-                Ver ranking
-              </Link>
+              <Link to="/ranking">Ver ranking</Link>
             </div>
           </div>
         ) : (
@@ -336,16 +344,14 @@ export default function Game() {
                 {scene?.speaker || "Narrador"}
               </span>
 
-              <span className="vn-chapter">
-                WRITTEN IN THE STARS
-              </span>
+              <span className="vn-chapter">WRITTEN IN THE STARS</span>
             </div>
 
             <div className="vn-dialogue-text">
               <p>{scene?.text || ""}</p>
             </div>
-
-            <div className="vn-choices">
+            {/* opçoes antiga */}
+            {/* <div className="vn-choices">
               {choices.map((choice, index) => (
                 <button
                   key={index}
@@ -362,15 +368,37 @@ export default function Game() {
                   {choice.text}
                 </button>
               ))}
-            </div>
+            </div> */}
 
-            <div className="vn-dialogue-hint">
-              ✦ ESCOLHE O TEU DESTINO ✦
-            </div>
+            <div className="vn-dialogue-hint">✦ ESCOLHE O TEU DESTINO ✦</div>
           </div>
         )}
       </section>
+      {!finished && (
+        <aside className="vn-choices-panel">
+          <div className="vn-choices-title">✦ ESCOLHE O TEU DESTINO ✦</div>
 
+          <div className="vn-choices">
+            {choices.map((choice, index) => (
+              <button
+                key={index}
+                ref={(element) => {
+                  choiceRefs.current[index] = element;
+                }}
+                className={
+                  selectedChoiceIndex === index
+                    ? "vn-choice is-selected"
+                    : "vn-choice"
+                }
+                onClick={() => choose(choice)}
+              >
+                {choice.text}
+              </button>
+            ))}
+          </div>
+        </aside>
+      )}
+      
       {/* Cursor controlado pela mão */}
       {controlMode === "camera" && handPosition && (
         <div
@@ -387,10 +415,7 @@ export default function Game() {
       {/* Câmara e deteção */}
       {controlMode === "camera" && (
         <aside className="vn-camera-widget">
-          <CameraSetup
-            onHandMove={handleHandMove}
-            onConfirm={handleConfirm}
-          />
+          <CameraSetup onHandMove={handleHandMove} onConfirm={handleConfirm} />
         </aside>
       )}
 
@@ -398,9 +423,7 @@ export default function Game() {
       <button
         ref={toggleButtonRef}
         type="button"
-        className={`vn-camera-toggle ${
-          toggleButtonSelected ? "selected" : ""
-        }`}
+        className={`vn-camera-toggle ${toggleButtonSelected ? "selected" : ""}`}
         onClick={toggleControlMode}
         title={
           controlMode === "camera"
@@ -460,7 +483,6 @@ export default function Game() {
           FreeHoroscopeAPI
         </a>
       </div>
-
     </main>
   );
 }
