@@ -246,21 +246,19 @@ h2 {
 }
 
 .camera-panel {
-  margin-top: 16px;
+  margin-top: 8px;
 }
 
 .camera-video {
-  width: 100%;
-  border-radius: 8px;
   background: #302820;
   transform: scaleX(-1);
 }
 
 .camera-status {
   display: grid;
-  gap: 6px;
-  font-size: 0.78rem;
-  margin-top: 10px;
+  gap: 4px;
+  font-size: 0.65rem;
+  margin-top: 7px;
   color: #786b5d;
 }
 
@@ -533,17 +531,19 @@ h2 {
   z-index: 5;
   top: 75px;
   left: 20px;
-  width: min(250px, 30vw);
-  padding: 12px;
+  width: min(190px, 24vw);
+  padding: 8px;
   border: 1px solid rgba(218, 190, 151, 0.5);
   border-radius: 4px;
   background: rgba(43, 36, 29, 0.9);
   color: #f3eadc;
-  font-size: 0.8rem;
+  font-size: 0.68rem;
 }
 
 .vn-camera-widget .camera-video {
+  width: 100%;
   max-width: 100%;
+  border-radius: 6px;
 }
 
 /* ==============================
