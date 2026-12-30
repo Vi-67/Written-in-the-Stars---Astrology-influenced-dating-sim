@@ -699,3 +699,29 @@ h2 {
   box-shadow: 0 0 12px rgba(232, 191, 201, 0.2);
   transform: translateX(5px);
 }
+
+.vn-camera-toggle {
+  position: fixed;
+  top: 24px;
+  right: 24px;
+  z-index: 30;
+  width: 42px;
+  height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #f8e8ec;
+  background: rgba(56, 38, 51, 0.85);
+  border: 1px solid #d8b77e;
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 19px;
+  transition:
+    background 0.2s,
+    transform 0.2s;
+}
+
+.vn-camera-toggle:hover {
+  background: #713f55;
+  transform: scale(1.08);
+}

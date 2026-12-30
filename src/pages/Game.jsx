@@ -6,7 +6,7 @@ import { story } from "../data/story";
 import { getAstrologyData } from "../services/astrologyApi";
 
 export default function Game() {
-  const { controlMode, score, setScore, saveScore } = useGame();
+  const { controlMode, setControlMode, score, setScore, saveScore } = useGame();
 
   const [sceneId, setSceneId] = useState("start");
   const [astrology, setAstrology] = useState(null);
@@ -56,100 +56,100 @@ export default function Game() {
     setSceneId(choice.next);
   }
 
-  // A mão controla a posição do cursor e seleciona opções.
- function handleHandMove(position) {
-  // Se perdermos a deteção da mão
-  if (!position) {
-    const timeSinceLastDetection =
-      Date.now() - lastHandSeenRef.current;
+  function handleHandMove(position) {
+    if (!position) {
+      const timeSinceLastDetection = Date.now() - lastHandSeenRef.current;
 
-    if (timeSinceLastDetection > 350) {
-      smoothedHandRef.current = null;
-      setHandPosition(null);
+      if (timeSinceLastDetection > 350) {
+        smoothedHandRef.current = null;
+        setHandPosition(null);
 
+        selectedIndexRef.current = -1;
+        setSelectedChoiceIndex(-1);
+      }
+
+      return;
+    }
+
+    const previous = smoothedHandRef.current;
+
+    const timeSinceLastDetection = Date.now() - lastHandSeenRef.current;
+
+    const handJustReturned = !previous || timeSinceLastDetection > 350;
+
+    lastHandSeenRef.current = Date.now();
+
+    let smoothing = 0.25;
+
+    if (handJustReturned) {
+      smoothing = 0.15;
+    } else if (previous) {
+      const dx = position.x - previous.x;
+      const dy = position.y - previous.y;
+      const distance = Math.sqrt(dx * dx + dy * dy);
+
+      if (distance > 0.12) {
+        smoothing = 0.65;
+      } else if (distance < 0.015) {
+        smoothing = 0.12;
+      }
+    }
+
+    const smoothPosition = previous
+      ? {
+          x: previous.x + (position.x - previous.x) * smoothing,
+          y: previous.y + (position.y - previous.y) * smoothing,
+        }
+      : position;
+
+    smoothedHandRef.current = smoothPosition;
+    setHandPosition(smoothPosition);
+
+    const cursorX = smoothPosition.x * window.innerWidth;
+    const cursorY = smoothPosition.y * window.innerHeight;
+
+    const tolerance = 18;
+    let foundIndex = -1;
+
+    choiceRefs.current.forEach((button, index) => {
+      if (!button) return;
+
+      const rect = button.getBoundingClientRect();
+
+      const isInside =
+        cursorX >= rect.left - tolerance &&
+        cursorX <= rect.right + tolerance &&
+        cursorY >= rect.top - tolerance &&
+        cursorY <= rect.bottom + tolerance;
+
+      if (isInside) {
+        foundIndex = index;
+      }
+    });
+
+    if (foundIndex !== -1) {
+      selectedIndexRef.current = foundIndex;
+      setSelectedChoiceIndex(foundIndex);
+    } else {
       selectedIndexRef.current = -1;
       setSelectedChoiceIndex(-1);
     }
-
-    return;
   }
 
-  const previous = smoothedHandRef.current;
+  // Alternar entre câmara e rato/teclado
+  function toggleControlMode() {
+    setControlMode((currentMode) =>
+      currentMode === "camera" ? "mouse" : "camera",
+    );
 
-  // Detetar se a mão acabou de reaparecer
-  const timeSinceLastDetection =
-    Date.now() - lastHandSeenRef.current;
-
-  const handJustReturned =
-    !previous || timeSinceLastDetection > 350;
-
-  lastHandSeenRef.current = Date.now();
-
-  let smoothing = 0.25;
-
-  if (handJustReturned) {
-    // Reentrada gradual
-    smoothing = 0.15;
-  } else if (previous) {
-    const dx = position.x - previous.x;
-    const dy = position.y - previous.y;
-
-    const distance = Math.sqrt(dx * dx + dy * dy);
-
-    if (distance > 0.12) {
-      smoothing = 0.65;
-    } else if (distance < 0.015) {
-      smoothing = 0.12;
-    }
-  }
-
-  // Calcular posição suavizada
-  const smoothPosition = previous
-    ? {
-        x: previous.x + (position.x - previous.x) * smoothing,
-        y: previous.y + (position.y - previous.y) * smoothing
-      }
-    : position;
-
-  smoothedHandRef.current = smoothPosition;
-
-  setHandPosition(smoothPosition);
-
-  // Converter para coordenadas do ecrã
-  const cursorX = smoothPosition.x * window.innerWidth;
-  const cursorY = smoothPosition.y * window.innerHeight;
-
-  // Tolerância das opções
-  const tolerance = 18;
-
-  let foundIndex = -1;
-
-  choiceRefs.current.forEach((button, index) => {
-    if (!button) return;
-
-    const rect = button.getBoundingClientRect();
-
-    const isInside =
-      cursorX >= rect.left - tolerance &&
-      cursorX <= rect.right + tolerance &&
-      cursorY >= rect.top - tolerance &&
-      cursorY <= rect.bottom + tolerance;
-
-    if (isInside) {
-      foundIndex = index;
-    }
-  });
-
-  if (foundIndex !== -1) {
-    selectedIndexRef.current = foundIndex;
-    setSelectedChoiceIndex(foundIndex);
-  } else {
+    smoothedHandRef.current = null;
+    lastHandSeenRef.current = 0;
     selectedIndexRef.current = -1;
+
+    setHandPosition(null);
     setSelectedChoiceIndex(-1);
   }
-}
 
-  // A boca confirma a opção atualmente selecionada.
   function handleConfirm() {
     if (finished || choices.length === 0) return;
 
@@ -194,6 +194,52 @@ export default function Game() {
                 : "✦ Dados astrológicos locais"}
             </span>
           )}
+
+          {/* Botão de alternância */}
+          <button
+            type="button"
+            className="vn-camera-toggle"
+            onClick={toggleControlMode}
+            title={
+              controlMode === "camera" ? "Desligar câmara" : "Ativar câmara"
+            }
+            aria-label={
+              controlMode === "camera" ? "Desligar câmara" : "Ativar câmara"
+            }
+          >
+            {controlMode === "camera" ? (
+              <svg
+                viewBox="0 0 24 24"
+                width="21"
+                height="21"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <rect x="3" y="6" width="13" height="12" rx="2" />
+                <path d="m16 10 5-3v10l-5-3" />
+              </svg>
+            ) : (
+              <svg
+                viewBox="0 0 24 24"
+                width="21"
+                height="21"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <rect x="3" y="6" width="13" height="12" rx="2" />
+                <path d="m16 10 5-3v10l-5-3" />
+                <path d="m3 3 18 18" />
+              </svg>
+            )}
+          </button>
         </div>
       </header>
 
@@ -201,12 +247,12 @@ export default function Game() {
       <div className="vn-character-area">
         <img
           className="vn-character-sprite"
-          src="/images/main-character.png" /* isto fica as vezes com i maisculo e por isso nao encontra a imagem */
+          src="/images/main-character.png"
           alt="Personagem principal"
         />
       </div>
 
-      {/* Caixa de diálogo */}
+      {/* Diálogo */}
       <section className="vn-dialogue-area">
         <div className="vn-dialogue-box">
           <div className="vn-dialogue-header">
@@ -274,7 +320,7 @@ export default function Game() {
         </div>
       )}
 
-      {/* Câmara */}
+      {/* Câmara: só existe no modo camera */}
       {controlMode === "camera" && (
         <aside className="vn-camera-widget">
           <CameraSetup onHandMove={handleHandMove} onConfirm={handleConfirm} />
