@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 
 export function useCameraControls({
-  controlMode,
   setControlMode,
   choices,
   finished,

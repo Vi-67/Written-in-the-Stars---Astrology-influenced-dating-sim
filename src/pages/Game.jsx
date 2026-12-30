@@ -72,7 +72,6 @@ export default function Game() {
     toggleControlMode,
     resetHandSelection,
   } = useCameraControls({
-    controlMode,
     setControlMode,
     choices,
     finished,
