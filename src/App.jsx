@@ -1,5 +1,5 @@
 import { NavLink, Route, Routes } from "react-router-dom";
-
+import SoundManager from "./components/SoundManager.jsx";
 import Home from "./pages/Home";
 import HowToPlay from "./pages/HowToPlay";
 import Game from "./pages/Game";
@@ -7,8 +7,11 @@ import Ranking from "./pages/Ranking";
 import Settings from "./pages/Settings";
 
 export default function App() {
+
+  
   return (
     <div className="app-shell">
+      <SoundManager />
       <header className="topbar">
         <NavLink className="brand" to="/" end>
           A MINHA VISUAL NOVEL

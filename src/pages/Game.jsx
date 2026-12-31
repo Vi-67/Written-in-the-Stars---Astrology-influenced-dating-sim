@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useGame } from "../context/GameContext";
 import { story } from "../data/story";
 import { getAstrologyData } from "../services/astrologyApi";
-
+import { useGameMusic } from "../hooks/useGameMusic.js";
 import GameHUD from "../components/GameHUD.jsx";
 import CharacterStage from "../components/CharacterStage.jsx";
 import DialogueBox from "../components/DialogueBox.jsx";
@@ -13,11 +13,20 @@ import CameraWidget from "../components/CameraWidget.jsx";
 import { useCameraControls } from "../hooks/useCameraControls.js";
 
 export default function Game() {
-  const { controlMode, setControlMode, score, setScore, saveScore } = useGame();
+  const {
+    controlMode,
+    setControlMode,
+    score,
+    setScore,
+    saveScore,
+    soundEnabled,
+  } = useGame();
 
   const [sceneId, setSceneId] = useState("start");
   const [astrology, setAstrology] = useState(null);
   const [finished, setFinished] = useState(false);
+
+  useGameMusic(astrology?.mood, soundEnabled);
 
   const scoreSavedRef = useRef(false);
 
