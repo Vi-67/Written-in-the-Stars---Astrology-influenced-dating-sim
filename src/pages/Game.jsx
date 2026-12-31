@@ -20,6 +20,7 @@ export default function Game() {
     setScore,
     saveScore,
     soundEnabled,
+    setSoundEnabled,
   } = useGame();
 
   const [sceneId, setSceneId] = useState("start");
@@ -146,55 +147,68 @@ export default function Game() {
       )}
 
       {/* Botão para alternar os controlos */}
-      <button
-        ref={toggleButtonRef}
-        type="button"
-        className={`vn-camera-toggle ${toggleButtonSelected ? "selected" : ""}`}
-        onClick={toggleControlMode}
-        title={
-          controlMode === "camera"
-            ? "Mudar para rato e teclado"
-            : "Mudar para câmara"
-        }
-        aria-label={
-          controlMode === "camera"
-            ? "Mudar para rato e teclado"
-            : "Mudar para câmara"
-        }
-      >
-        {controlMode === "camera" ? (
-          <svg
-            viewBox="0 0 24 24"
-            width="23"
-            height="23"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.8"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-          >
-            <rect x="3" y="6" width="13" height="12" rx="2" />
-            <path d="m16 10 5-3v10l-5-3" />
-            <path d="M3 3 21 21" />
-          </svg>
-        ) : (
-          <svg
-            viewBox="0 0 24 24"
-            width="23"
-            height="23"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.8"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-          >
-            <rect x="3" y="6" width="13" height="12" rx="2" />
-            <path d="m16 10 5-3v10l-5-3" />
-          </svg>
-        )}
-      </button>
+      <div className="vn-bottom-controls">
+        {/* Mantém aqui o teu botão atual da câmara, sem alterar a sua lógica. */}
+
+        <button
+          type="button"
+          className="vn-mute-toggle"
+          onClick={() => setSoundEnabled((current) => !current)}
+          aria-label={soundEnabled ? "Desativar som" : "Ativar som"}
+          title={soundEnabled ? "Desativar som" : "Ativar som"}
+        >
+          {soundEnabled ? "🔇" : "🔊"}
+        </button>
+        <button
+          ref={toggleButtonRef}
+          type="button"
+          className={`vn-camera-toggle ${toggleButtonSelected ? "selected" : ""}`}
+          onClick={toggleControlMode}
+          title={
+            controlMode === "camera"
+              ? "Mudar para rato e teclado"
+              : "Mudar para câmara"
+          }
+          aria-label={
+            controlMode === "camera"
+              ? "Mudar para rato e teclado"
+              : "Mudar para câmara"
+          }
+        >
+          {controlMode === "camera" ? (
+            <svg
+              viewBox="0 0 24 24"
+              width="23"
+              height="23"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <rect x="3" y="6" width="13" height="12" rx="2" />
+              <path d="m16 10 5-3v10l-5-3" />
+              <path d="M3 3 21 21" />
+            </svg>
+          ) : (
+            <svg
+              viewBox="0 0 24 24"
+              width="23"
+              height="23"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <rect x="3" y="6" width="13" height="12" rx="2" />
+              <path d="m16 10 5-3v10l-5-3" />
+            </svg>
+          )}
+        </button>
+      </div>
 
       {/* Crédito da API */}
       <div className="vn-api-credit">

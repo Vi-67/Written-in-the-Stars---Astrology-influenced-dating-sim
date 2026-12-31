@@ -840,3 +840,41 @@ RESPONSIVIDADE
     width: 150px;
   }
 }
+/* =====================================
+Botão Mute e Modo Camera
+===================================== */
+.vn-bottom-controls {
+  position: absolute;
+  z-index: 20;
+  bottom: 24px;
+  left: 24px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.vn-bottom-controls .vn-camera-toggle {
+  position: relative;
+  bottom: auto;
+  left: auto;
+}
+
+.vn-mute-toggle {
+  width: 52px;
+  height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(216, 183, 126, 0.7);
+  border-radius: 50%;
+  background: rgba(56, 38, 51, 0.95);
+  color: #f3eadc;
+  font-size: 20px;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.2s;
+}
+
+.vn-mute-toggle:hover {
+  background: #713f55;
+  transform: scale(1.05);
+}
