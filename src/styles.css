@@ -865,13 +865,27 @@ Botão Mute e Modo Camera
   display: flex;
   align-items: center;
   justify-content: center;
+
   border: 1px solid rgba(216, 183, 126, 0.7);
   border-radius: 50%;
+
   background: rgba(56, 38, 51, 0.95);
   color: #f3eadc;
-  font-size: 20px;
+
   cursor: pointer;
-  transition: background 0.2s, transform 0.2s;
+  transition:
+    background 0.2s ease,
+    transform 0.2s ease;
+}
+
+.vn-mute-toggle svg {
+  width: 23px;
+  height: 23px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .vn-mute-toggle:hover {
