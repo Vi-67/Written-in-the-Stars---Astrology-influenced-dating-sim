@@ -9,7 +9,7 @@ import DialogueBox from "../components/DialogueBox.jsx";
 import ChoicesPanel from "../components/ChoicesPanel.jsx";
 import GameEnding from "../components/GameEnding.jsx";
 import CameraWidget from "../components/CameraWidget.jsx";
-
+import PauseMenu from "../components/PauseMenu.jsx";
 import { useCameraControls } from "../hooks/useCameraControls.js";
 
 export default function Game() {
@@ -26,6 +26,7 @@ export default function Game() {
   const [sceneId, setSceneId] = useState("start");
   const [astrology, setAstrology] = useState(null);
   const [finished, setFinished] = useState(false);
+  const [paused, setPaused] = useState(false);
 
   useGameMusic(astrology?.mood, soundEnabled);
 
@@ -48,10 +49,24 @@ export default function Game() {
       active = false;
     };
   }, []);
+  // pausa
+  useEffect(() => {
+    function handleKeyDown(event) {
+      if (event.key === "Escape" && !finished) {
+        setPaused((current) => !current);
+      }
+    }
+
+    window.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [finished]);
 
   // Escolher uma opção narrativa.
   function choose(choice) {
-    if (!choice || finished) return;
+    if (!choice || finished || paused) return;
 
     const finalScore = score + (choice.points || 0);
 
@@ -101,6 +116,7 @@ export default function Game() {
     setSceneId("start");
     setScore(0);
     setFinished(false);
+    setPaused(false);
 
     resetHandSelection();
   }
@@ -110,6 +126,31 @@ export default function Game() {
       <CharacterStage />
 
       <GameHUD score={score} astrology={astrology} />
+
+      {!finished && (
+        <button
+          type="button"
+          className="vn-pause-toggle"
+          onClick={() => setPaused(true)}
+          aria-label="Pausar jogo"
+          title="Pausar jogo"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            width="23"
+            height="23"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M9 5v14" />
+            <path d="M15 5v14" />
+          </svg>
+        </button>
+      )}
 
       <section className="vn-dialogue-area">
         {finished ? (
@@ -222,7 +263,18 @@ export default function Game() {
           )}
         </button>
       </div>
-
+      {/* menu de pausa */}
+      {paused && !finished && (
+        <PauseMenu onResume={() => setPaused(false)} onRestart={restart} />
+      )}
+      {!finished && !paused && (
+        <ChoicesPanel
+          choices={choices}
+          selectedChoiceIndex={selectedChoiceIndex}
+          choiceRefs={choiceRefs}
+          onChoose={choose}
+        />
+      )}
       {/* Crédito da API */}
       <div className="vn-api-credit">
         Powered by{" "}
