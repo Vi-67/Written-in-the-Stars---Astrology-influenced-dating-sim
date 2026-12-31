@@ -1,4 +1,3 @@
-
 import { useEffect, useRef } from "react";
 
 const MUSIC_FILES = {
@@ -35,7 +34,8 @@ export function useGameMusic(mood, soundEnabled) {
     const startMusic = () => {
       if (started) return;
 
-      audio.play()
+      audio
+        .play()
         .then(() => {
           started = true;
           document.removeEventListener("pointerdown", startMusic);

@@ -86,6 +86,12 @@ export default function Game() {
     onChoose: choose,
     sceneId,
   });
+  //sons quando usando a câmara para selecionar e desselecionar
+  useEffect(() => {
+    if (controlMode !== "camera") return;
+
+    document.dispatchEvent(new Event("camera-selection-change"));
+  }, [selectedChoiceIndex, toggleButtonSelected, controlMode]);
 
   // Reiniciar o jogo.
   function restart() {
