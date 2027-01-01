@@ -139,28 +139,32 @@ export default function Game() {
       <GameHUD astrology={astrology} elapsedSeconds={elapsedSeconds} />
 
       {!finished && !paused && (
-        <button
-          type="button"
-          className="vn-pause-toggle"
-          onClick={() => setPaused(true)}
-          aria-label="Pausar jogo"
-          title="Pausar jogo"
-        >
-          <svg
-            viewBox="0 0 24 24"
-            width="23"
-            height="23"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.8"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
+        <div className="vn-top-left-info">
+          <button
+            type="button"
+            className="vn-pause-toggle"
+            onClick={() => setPaused(true)}
+            aria-label="Pausar jogo"
+            title="Pausar jogo"
           >
-            <path d="M9 5v14" />
-            <path d="M15 5v14" />
-          </svg>
-        </button>
+            <svg
+              viewBox="0 0 24 24"
+              width="23"
+              height="23"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M9 5v14" />
+              <path d="M15 5v14" />
+            </svg>
+          </button>
+
+          <span className="vn-story-time">{scene?.time}</span>
+        </div>
       )}
 
       <section className="vn-dialogue-area">

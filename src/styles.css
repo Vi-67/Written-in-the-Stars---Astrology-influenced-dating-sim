@@ -1072,3 +1072,33 @@ Botão skip texto
 
   text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
 }
+
+.vn-top-left-info {
+  position: absolute;
+  top: 24px;
+  left: 24px;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.vn-top-left-info .vn-pause-toggle {
+  position: static;
+  top: auto;
+  left: auto;
+  right: auto;
+  margin: 0;
+  flex-shrink: 0;
+}
+
+.vn-story-time {
+  position: static;
+  display: block;
+  color: #fff5e8;
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+  white-space: nowrap;
+}
