@@ -27,7 +27,9 @@ export default function Game() {
   const [astrology, setAstrology] = useState(null);
   const [finished, setFinished] = useState(false);
   const [paused, setPaused] = useState(false);
-const [dialogueComplete, setDialogueComplete] = useState(false);
+  const [dialogueComplete, setDialogueComplete] = useState(false);
+  const [elapsedSeconds, setElapsedSeconds] = useState(0);
+
   const scoreSavedRef = useRef(false);
 
   const scene = story[sceneId];
@@ -48,6 +50,17 @@ const [dialogueComplete, setDialogueComplete] = useState(false);
     };
   }, []);
 
+  // Temporizador: para durante a pausa e quando o jogo termina.
+  useEffect(() => {
+    if (paused || finished) return;
+
+    const timer = setInterval(() => {
+      setElapsedSeconds((current) => current + 1);
+    }, 1000);
+
+    return () => clearInterval(timer);
+  }, [paused, finished]);
+
   // Pausar ou retomar com Escape.
   useEffect(() => {
     function handleKeyDown(event) {
@@ -64,24 +77,24 @@ const [dialogueComplete, setDialogueComplete] = useState(false);
   }, [finished]);
 
   function choose(choice) {
-  if (!choice || finished || paused) return;
+    if (!choice || finished || paused) return;
 
-  const finalScore = score + (choice.points || 0);
+    const finalScore = score + (choice.points || 0);
 
-  setScore(finalScore);
+    setScore(finalScore);
 
-  if (choice.next === "ending") {
-    if (!scoreSavedRef.current) {
-      scoreSavedRef.current = true;
-      saveScore(finalScore);
+    if (choice.next === "ending") {
+      if (!scoreSavedRef.current) {
+        scoreSavedRef.current = true;
+        saveScore(finalScore);
+      }
+
+      setFinished(true);
     }
 
-    setFinished(true);
+    setDialogueComplete(false);
+    setSceneId(choice.next);
   }
-
-  setDialogueComplete(false);
-  setSceneId(choice.next);
-}
 
   const {
     selectedChoiceIndex,
@@ -112,6 +125,7 @@ const [dialogueComplete, setDialogueComplete] = useState(false);
     scoreSavedRef.current = false;
     setSceneId(initialSceneId);
     setScore(0);
+    setElapsedSeconds(0);
     setFinished(false);
     setPaused(false);
     setDialogueComplete(false);
@@ -122,7 +136,7 @@ const [dialogueComplete, setDialogueComplete] = useState(false);
     <main className="vn-screen">
       <CharacterStage background={scene?.background} />
 
-      <GameHUD score={score} astrology={astrology} />
+      <GameHUD astrology={astrology} elapsedSeconds={elapsedSeconds} />
 
       {!finished && !paused && (
         <button
@@ -154,21 +168,21 @@ const [dialogueComplete, setDialogueComplete] = useState(false);
           <GameEnding score={score} onRestart={restart} />
         ) : (
           <DialogueBox
-  scene={scene}
-  paused={paused}
-  onTypingComplete={() => setDialogueComplete(true)}
-/>
+            scene={scene}
+            paused={paused}
+            onTypingComplete={() => setDialogueComplete(true)}
+          />
         )}
       </section>
 
       {!finished && !paused && dialogueComplete && (
-  <ChoicesPanel
-    choices={choices}
-    selectedChoiceIndex={selectedChoiceIndex}
-    choiceRefs={choiceRefs}
-    onChoose={choose}
-  />
-)}
+        <ChoicesPanel
+          choices={choices}
+          selectedChoiceIndex={selectedChoiceIndex}
+          choiceRefs={choiceRefs}
+          onChoose={choose}
+        />
+      )}
 
       {controlMode === "camera" && (
         <div
@@ -211,7 +225,9 @@ const [dialogueComplete, setDialogueComplete] = useState(false);
         <button
           ref={toggleButtonRef}
           type="button"
-          className={`vn-camera-toggle ${toggleButtonSelected ? "selected" : ""}`}
+          className={`vn-camera-toggle ${
+            toggleButtonSelected ? "selected" : ""
+          }`}
           onClick={toggleControlMode}
           title={
             controlMode === "camera"

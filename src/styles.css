@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Hurricane&display=swap");
 
 /* =====================================
 ESTILOS GERAIS
@@ -56,7 +56,7 @@ ESTRUTURA DA APLICAÇÃO
 }
 
 .brand {
-  font-family: "Playfair Display", serif;
+  font-family: "Hurricane", cursive;
   font-weight: 700;
   letter-spacing: 0.08em;
   font-size: 0.95rem;
@@ -378,7 +378,7 @@ VISUAL NOVEL — HUD
   width: 100%;
   padding: 22px 4vw;
   display: flex;
-  justify-content: space-between;
+  justify-content: flex-end;
   align-items: center;
   gap: 16px;
   color: #fff5e8;
@@ -389,8 +389,10 @@ VISUAL NOVEL — HUD
 
 .vn-hud-info {
   display: flex;
-  gap: 22px;
-  align-items: center;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 7px;
+  text-align: right;
 }
 
 /* =====================================
@@ -442,7 +444,7 @@ VISUAL NOVEL — PERSONAGEM
 }
 
 .vn-character-placeholder span {
-  font-family: "Playfair Display", serif;
+  font-family: "Hurricane", cursive;
   font-size: 1.3rem;
 }
 
@@ -491,7 +493,7 @@ VISUAL NOVEL — CAIXA DE DIÁLOGO
 
 .vn-character-name {
   color: #e8bfc9;
-  font-family: "Playfair Display", serif;
+  font-family: "Hurricane", cursive;
   font-size: 1.2rem;
   font-weight: 600;
 }
@@ -1012,7 +1014,6 @@ Menu de pausa
   color: #f8e8ec;
 }
 
-
 /* =====================================
 Botão skip texto
 ===================================== */
@@ -1046,4 +1047,28 @@ Botão skip texto
 
 .vn-skip-text span {
   margin-left: 4px;
+}
+
+/* =====================================
+   VISUAL NOVEL — TEMPORIZADOR
+===================================== */
+
+.vn-game-timer {
+  position: absolute;
+  right: 24px;
+  bottom: 24px;
+  z-index: 6;
+
+  padding: 8px 14px;
+
+  color: #fff5e8;
+  background: rgba(56, 38, 51, 0.88);
+  border: 1px solid rgba(232, 191, 201, 0.45);
+  border-radius: 20px;
+
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.08em;
+
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
 }

@@ -31,15 +31,9 @@ export default function DialogueBox({
     const timer = setInterval(() => {
       if (!textRef.current) return;
 
-      positionRef.current = Math.min(
-        positionRef.current + 1,
-        text.length
-      );
+      positionRef.current = Math.min(positionRef.current + 1, text.length);
 
-      textRef.current.textContent = text.slice(
-        0,
-        positionRef.current
-      );
+      textRef.current.textContent = text.slice(0, positionRef.current);
 
       if (positionRef.current >= text.length) {
         clearInterval(timer);
@@ -53,11 +47,7 @@ export default function DialogueBox({
 
   // Mostrar imediatamente o texto completo.
   function showFullText() {
-    if (
-      paused ||
-      !textRef.current ||
-      positionRef.current >= text.length
-    ) {
+    if (paused || !textRef.current || positionRef.current >= text.length) {
       return;
     }
 
@@ -75,9 +65,7 @@ export default function DialogueBox({
         event.code !== "Space" ||
         event.repeat ||
         paused ||
-        event.target.closest?.(
-          "button, a, input, textarea, select"
-        )
+        event.target.closest?.("button, a, input, textarea, select")
       ) {
         return;
       }
@@ -96,27 +84,20 @@ export default function DialogueBox({
   }, [dialogueId, text, paused]);
 
   return (
-    <div
-      className="vn-dialogue-box"
-      onClick={showFullText}
-    >
+    <div className="vn-dialogue-box" onClick={showFullText}>
       <div className="vn-dialogue-header">
         <span className="vn-character-name">
           {scene?.speaker || "Narrador"}
         </span>
 
-        <span className="vn-chapter">
-          WRITTEN IN THE STARS
-        </span>
+        <span className="vn-chapter"></span>
       </div>
 
       <div className="vn-dialogue-text">
         <p>
           <span ref={textRef} />
 
-          {isTyping && !paused && (
-            <span className="vn-typing-cursor">▌</span>
-          )}
+          {isTyping && !paused && <span className="vn-typing-cursor">▌</span>}
         </p>
       </div>
 
