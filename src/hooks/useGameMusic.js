@@ -7,16 +7,13 @@ const MUSIC_FILES = {
   contemplativa: "/audio/mus-contemplative.wav",
 };
 
-export function useGameMusic(mood, soundEnabled) {
-  const audioRef = useRef(null);
+export function useGameMusic(mood, soundEnabled, paused = false) {
+  const gameAudioRef = useRef(null);
+  const pauseAudioRef = useRef(null);
 
+  // Criar e gerir as duas músicas.
   useEffect(() => {
     if (!soundEnabled || !mood) {
-      if (audioRef.current) {
-        audioRef.current.pause();
-        audioRef.current.currentTime = 0;
-        audioRef.current = null;
-      }
       return;
     }
 
@@ -24,30 +21,66 @@ export function useGameMusic(mood, soundEnabled) {
 
     if (!musicPath) return;
 
-    const audio = new Audio(musicPath);
-    audio.loop = true;
-    audio.volume = 0.35;
-    audioRef.current = audio;
+    const gameAudio = new Audio(musicPath);
+    gameAudio.loop = true;
+    gameAudio.volume = 0.35;
+
+    const pauseAudio = new Audio("/audio/mus-pause.wav");
+    pauseAudio.loop = true;
+    pauseAudio.volume = 0.35;
+
+    gameAudioRef.current = gameAudio;
+    pauseAudioRef.current = pauseAudio;
+
+    return () => {
+      gameAudio.pause();
+      gameAudio.currentTime = 0;
+
+      pauseAudio.pause();
+      pauseAudio.currentTime = 0;
+
+      if (gameAudioRef.current === gameAudio) {
+        gameAudioRef.current = null;
+      }
+
+      if (pauseAudioRef.current === pauseAudio) {
+        pauseAudioRef.current = null;
+      }
+    };
+  }, [mood, soundEnabled]);
+
+  // Alternar entre música normal e música de pausa.
+  useEffect(() => {
+    const gameAudio = gameAudioRef.current;
+    const pauseAudio = pauseAudioRef.current;
+
+    if (!soundEnabled || !gameAudio || !pauseAudio) return;
+
+    const activeAudio = paused ? pauseAudio : gameAudio;
+
+    if (paused) {
+      gameAudio.pause();
+      pauseAudio.currentTime = 0;
+    } else {
+      pauseAudio.pause();
+      pauseAudio.currentTime = 0;
+    }
 
     let started = false;
 
-    const startMusic = () => {
+    function startMusic() {
       if (started) return;
 
-      audio
+      activeAudio
         .play()
         .then(() => {
           started = true;
           document.removeEventListener("pointerdown", startMusic);
           document.removeEventListener("keydown", startMusic);
         })
-        .catch((error) => {
-          console.warn("Não foi possível iniciar a música:", error);
-        });
-    };
+        .catch(() => {});
+    }
 
-    // Tenta iniciar. Se o navegador bloquear o autoplay,
-    // aguarda a primeira interação do jogador.
     startMusic();
 
     document.addEventListener("pointerdown", startMusic);
@@ -56,13 +89,6 @@ export function useGameMusic(mood, soundEnabled) {
     return () => {
       document.removeEventListener("pointerdown", startMusic);
       document.removeEventListener("keydown", startMusic);
-
-      audio.pause();
-      audio.currentTime = 0;
-
-      if (audioRef.current === audio) {
-        audioRef.current = null;
-      }
     };
-  }, [mood, soundEnabled]);
+  }, [paused, soundEnabled, mood]);
 }

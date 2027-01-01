@@ -28,7 +28,7 @@ export default function Game() {
   const [finished, setFinished] = useState(false);
   const [paused, setPaused] = useState(false);
 
-  useGameMusic(astrology?.mood, soundEnabled);
+  useGameMusic(astrology?.mood, soundEnabled, paused);
 
   const scoreSavedRef = useRef(false);
 

@@ -360,7 +360,7 @@ VISUAL NOVEL — ECRÃ E FUNDO
   z-index: 0;
   background-image:
     linear-gradient(180deg, rgba(56, 38, 51, 0.05), rgba(56, 38, 51, 0.65)),
-    url("/images/pink-room.png");
+    url("/images/bg-classroom.png");
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
@@ -900,7 +900,7 @@ Menu de pausa
 
 .vn-pause-toggle {
   position: absolute;
-  top: 20px;
+  top: 5px;
   left: 5px;
   right: auto;
   z-index: 20;
