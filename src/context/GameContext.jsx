@@ -5,6 +5,8 @@ const GameContext = createContext(null);
 const RANKING_KEY = "visual-novel-ranking";
 const SETTINGS_KEY = "visual-novel-settings";
 
+const INITIAL_AFFINITY = 25;
+
 function loadRanking() {
   try {
     const savedRanking = JSON.parse(localStorage.getItem(RANKING_KEY));
@@ -53,7 +55,9 @@ export function GameProvider({ children }) {
   const [controlMode, setControlMode] = useState(settings.controlMode);
   const [soundEnabled, setSoundEnabled] = useState(settings.soundEnabled);
 
-  const [score, setScore] = useState(0);
+  // Afinidade atual com a Love Interest.
+  const [affinity, setAffinity] = useState(INITIAL_AFFINITY);
+
   const [ranking, setRanking] = useState(loadRanking);
 
   // Guardar as definições do jogador.
@@ -81,11 +85,11 @@ export function GameProvider({ children }) {
     }
   }, [ranking]);
 
-  // Registar o resultado de uma partida.
-  function saveScore(finalScore) {
+  // Registar o resultado final da partida.
+  function saveScore(finalAffinity) {
     const entry = {
       name: playerName.trim() || "Jogador",
-      score: Number(finalScore) || 0,
+      score: Number(finalAffinity) || 0,
       date: new Date().toLocaleDateString("pt-PT"),
     };
 
@@ -103,8 +107,14 @@ export function GameProvider({ children }) {
         setControlMode,
         soundEnabled,
         setSoundEnabled,
-        score,
-        setScore,
+
+        affinity,
+        setAffinity,
+
+        // Compatibilidade temporária com o Game.jsx atual.
+        score: affinity,
+        setScore: setAffinity,
+
         ranking,
         saveScore,
       }}

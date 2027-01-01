@@ -106,7 +106,16 @@ export async function getAstrologyData() {
       source: "api",
     };
   } catch (error) {
-    console.warn("A utilizar dados astrológicos locais:", error);
+    if (error.name === "AbortError") {
+      console.warn(
+        "O pedido astrológico excedeu o limite de 10 segundos. A utilizar dados locais.",
+      );
+    } else {
+      console.warn(
+        "Não foi possível obter dados da API astrológica. A utilizar dados locais:",
+        error,
+      );
+    }
 
     return getFallbackData();
   } finally {

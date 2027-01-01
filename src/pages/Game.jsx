@@ -2,6 +2,11 @@ import { useEffect, useRef, useState } from "react";
 import { useGame } from "../context/GameContext";
 import { story, initialSceneId } from "../data/story";
 import { getAstrologyData } from "../services/astrologyApi";
+import {
+  updateAffinity,
+  INITIAL_AFFINITY,
+  EMOTIONS,
+} from "../services/affinitySystem";
 import { useGameMusic } from "../hooks/useGameMusic.js";
 import GameHUD from "../components/GameHUD.jsx";
 import CharacterStage from "../components/CharacterStage.jsx";
@@ -12,12 +17,39 @@ import CameraWidget from "../components/CameraWidget.jsx";
 import PauseMenu from "../components/PauseMenu.jsx";
 import { useCameraControls } from "../hooks/useCameraControls.js";
 
+// Normalizar os nomes dos estados emocionais recebidos pela API.
+function normalizeEmotion(mood) {
+  if (typeof mood !== "string") return undefined;
+
+  const normalizedMood = mood
+    .trim()
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "");
+
+  const emotionMap = {
+    romantica: EMOTIONS.ROMANTIC,
+    romantic: EMOTIONS.ROMANTIC,
+
+    confiante: EMOTIONS.CONFIDENT,
+    confident: EMOTIONS.CONFIDENT,
+
+    contemplativa: EMOTIONS.CONTEMPLATIVE,
+    contemplative: EMOTIONS.CONTEMPLATIVE,
+
+    sensivel: EMOTIONS.SENSITIVE,
+    sensitive: EMOTIONS.SENSITIVE,
+  };
+
+  return emotionMap[normalizedMood];
+}
+
 export default function Game() {
   const {
     controlMode,
     setControlMode,
-    score,
-    setScore,
+    affinity,
+    setAffinity,
     saveScore,
     soundEnabled,
     setSoundEnabled,
@@ -38,13 +70,23 @@ export default function Game() {
   useGameMusic(astrology?.mood, soundEnabled, paused, scene?.music);
 
   // Carregar os dados astrológicos uma vez por partida.
+  // Carregar os dados astrológicos uma vez por partida.
   useEffect(() => {
     let active = true;
 
-    getAstrologyData().then((data) => {
-      if (active) setAstrology(data);
-    });
+    getAstrologyData()
+      .then((data) => {
+        console.log("Dados astrológicos recebidos:", data);
+        console.log("Estado emocional (mood):", data?.mood);
 
+        if (active) {
+          setAstrology(data);
+        }
+      })
+      .catch((error) => {
+        console.error("Erro ao carregar dados astrológicos:", error);
+      });
+      
     return () => {
       active = false;
     };
@@ -76,17 +118,27 @@ export default function Game() {
     };
   }, [finished]);
 
+  // Processar uma escolha e atualizar a afinidade.
   function choose(choice) {
     if (!choice || finished || paused) return;
 
-    const finalScore = score + (choice.points || 0);
+    if (!choice.type) {
+      console.error(
+        `A escolha "${choice.label}" não tem um tipo de afinidade definido.`,
+      );
+      return;
+    }
 
-    setScore(finalScore);
+    const emotion = normalizeEmotion(astrology?.mood);
+
+    const result = updateAffinity(affinity, choice.type, emotion);
+
+    setAffinity(result.affinity);
 
     if (choice.next === "ending") {
       if (!scoreSavedRef.current) {
         scoreSavedRef.current = true;
-        saveScore(finalScore);
+        saveScore(result.affinity);
       }
 
       setFinished(true);
@@ -121,10 +173,11 @@ export default function Game() {
     document.dispatchEvent(new Event("camera-selection-change"));
   }, [selectedChoiceIndex, toggleButtonSelected, controlMode, paused]);
 
+  // Reiniciar a partida e a afinidade.
   function restart() {
     scoreSavedRef.current = false;
     setSceneId(initialSceneId);
-    setScore(0);
+    setAffinity(INITIAL_AFFINITY);
     setElapsedSeconds(0);
     setFinished(false);
     setPaused(false);
@@ -169,7 +222,7 @@ export default function Game() {
 
       <section className="vn-dialogue-area">
         {finished ? (
-          <GameEnding score={score} onRestart={restart} />
+          <GameEnding score={affinity} onRestart={restart} />
         ) : (
           <DialogueBox
             scene={scene}
