@@ -1011,3 +1011,39 @@ Menu de pausa
   background: #713f55;
   color: #f8e8ec;
 }
+
+
+/* =====================================
+Botão skip texto
+===================================== */
+
+.vn-dialogue-box {
+  position: relative;
+}
+
+.vn-skip-text {
+  position: absolute;
+  right: 24px;
+  bottom: 12px;
+
+  padding: 5px 9px;
+
+  border: none;
+  background: transparent;
+
+  color: #e8bfc9;
+  font-family: inherit;
+  font-size: 0.7rem;
+  letter-spacing: 0.04em;
+
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.vn-skip-text:hover {
+  color: #d8b77e;
+}
+
+.vn-skip-text span {
+  margin-left: 4px;
+}

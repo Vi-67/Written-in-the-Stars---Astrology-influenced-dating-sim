@@ -27,7 +27,7 @@ export default function Game() {
   const [astrology, setAstrology] = useState(null);
   const [finished, setFinished] = useState(false);
   const [paused, setPaused] = useState(false);
-
+const [dialogueComplete, setDialogueComplete] = useState(false);
   const scoreSavedRef = useRef(false);
 
   const scene = story[sceneId];
@@ -64,30 +64,24 @@ export default function Game() {
   }, [finished]);
 
   function choose(choice) {
-    if (!choice || finished || paused) return;
+  if (!choice || finished || paused) return;
 
-    const finalScore = score + (choice.points || 0);
-    setScore(finalScore);
+  const finalScore = score + (choice.points || 0);
 
-    if (choice.next === "ending") {
-      if (!scoreSavedRef.current) {
-        scoreSavedRef.current = true;
-        saveScore(finalScore);
-      }
+  setScore(finalScore);
 
-      setFinished(true);
-      return;
+  if (choice.next === "ending") {
+    if (!scoreSavedRef.current) {
+      scoreSavedRef.current = true;
+      saveScore(finalScore);
     }
 
-    if (!story[choice.next]) {
-      console.error(
-        `A escolha aponta para uma cena inexistente: ${choice.next}`,
-      );
-      return;
-    }
-
-    setSceneId(choice.next);
+    setFinished(true);
   }
+
+  setDialogueComplete(false);
+  setSceneId(choice.next);
+}
 
   const {
     selectedChoiceIndex,
@@ -120,6 +114,7 @@ export default function Game() {
     setScore(0);
     setFinished(false);
     setPaused(false);
+    setDialogueComplete(false);
     resetHandSelection();
   }
 
@@ -158,18 +153,22 @@ export default function Game() {
         {finished ? (
           <GameEnding score={score} onRestart={restart} />
         ) : (
-          <DialogueBox scene={scene} paused={paused} />
+          <DialogueBox
+  scene={scene}
+  paused={paused}
+  onTypingComplete={() => setDialogueComplete(true)}
+/>
         )}
       </section>
 
-      {!finished && !paused && (
-        <ChoicesPanel
-          choices={choices}
-          selectedChoiceIndex={selectedChoiceIndex}
-          choiceRefs={choiceRefs}
-          onChoose={choose}
-        />
-      )}
+      {!finished && !paused && dialogueComplete && (
+  <ChoicesPanel
+    choices={choices}
+    selectedChoiceIndex={selectedChoiceIndex}
+    choiceRefs={choiceRefs}
+    onChoose={choose}
+  />
+)}
 
       {controlMode === "camera" && (
         <div
