@@ -7,21 +7,18 @@ export function useCameraControls({
   onChoose,
   sceneId,
 }) {
-  // Estados visuais dos controlos.
   const [selectedChoiceIndex, setSelectedChoiceIndex] = useState(-1);
-  const [handPosition, setHandPosition] = useState(null);
   const [toggleButtonSelected, setToggleButtonSelected] = useState(false);
 
-  // Referências dos elementos e da deteção.
   const choiceRefs = useRef([]);
   const toggleButtonRef = useRef(null);
+  const handCursorRef = useRef(null);
 
   const selectedIndexRef = useRef(-1);
   const smoothedHandRef = useRef(null);
   const lastHandSeenRef = useRef(0);
   const toggleButtonHoveredRef = useRef(false);
 
-  // Limpar a seleção e a posição da mão.
   function resetHandSelection() {
     smoothedHandRef.current = null;
     lastHandSeenRef.current = 0;
@@ -29,22 +26,23 @@ export function useCameraControls({
     selectedIndexRef.current = -1;
     toggleButtonHoveredRef.current = false;
 
-    setHandPosition(null);
-    setSelectedChoiceIndex(-1);
-    setToggleButtonSelected(false);
+    if (handCursorRef.current) {
+      handCursorRef.current.style.display = "none";
+    }
+
+    setSelectedChoiceIndex((current) => (current === -1 ? current : -1));
+
+    setToggleButtonSelected((current) => (current ? false : current));
   }
 
-  // Reiniciar a seleção quando muda a cena.
   useEffect(() => {
     resetHandSelection();
     choiceRefs.current = [];
   }, [sceneId]);
 
-  // Processar o movimento da mão.
   function handleHandMove(position) {
     if (!position) {
-      const timeSinceLastDetection =
-        Date.now() - lastHandSeenRef.current;
+      const timeSinceLastDetection = Date.now() - lastHandSeenRef.current;
 
       if (timeSinceLastDetection > 350) {
         resetHandSelection();
@@ -53,14 +51,11 @@ export function useCameraControls({
       return;
     }
 
-    // Suavizar o movimento.
     const previous = smoothedHandRef.current;
 
-    const timeSinceLastDetection =
-      Date.now() - lastHandSeenRef.current;
+    const timeSinceLastDetection = Date.now() - lastHandSeenRef.current;
 
-    const handJustReturned =
-      !previous || timeSinceLastDetection > 350;
+    const handJustReturned = !previous || timeSinceLastDetection > 350;
 
     lastHandSeenRef.current = Date.now();
 
@@ -71,7 +66,6 @@ export function useCameraControls({
     } else if (previous) {
       const dx = position.x - previous.x;
       const dy = position.y - previous.y;
-
       const distance = Math.sqrt(dx * dx + dy * dy);
 
       if (distance > 0.12) {
@@ -90,7 +84,7 @@ export function useCameraControls({
 
     smoothedHandRef.current = smoothPosition;
 
-    // Zona central da câmara usada para controlar o jogo.
+    // Converter a posição da mão para a zona de controlo.
     const minX = 0.18;
     const maxX = 0.82;
     const minY = 0.15;
@@ -106,14 +100,20 @@ export function useCameraControls({
       Math.min(1, (smoothPosition.y - minY) / (maxY - minY)),
     );
 
-    setHandPosition({ x: controlX, y: controlY });
+    // Atualizar o cursor diretamente, sem renderizar novamente o Game.
+    const cursor = handCursorRef.current;
+
+    if (cursor) {
+      cursor.style.display = "block";
+      cursor.style.left = `${controlX * 100}%`;
+      cursor.style.top = `${controlY * 100}%`;
+    }
 
     const cursorX = controlX * window.innerWidth;
     const cursorY = controlY * window.innerHeight;
-
     const tolerance = 18;
 
-    // Verificar primeiro o botão de alternância.
+    // Verificar o botão de alternância.
     const toggleButton = toggleButtonRef.current;
 
     if (toggleButton) {
@@ -127,18 +127,20 @@ export function useCameraControls({
 
       if (isOverToggle) {
         toggleButtonHoveredRef.current = true;
-        setToggleButtonSelected(true);
+
+        setToggleButtonSelected((current) => (current ? current : true));
 
         selectedIndexRef.current = -1;
-        setSelectedChoiceIndex(-1);
+
+        setSelectedChoiceIndex((current) => (current === -1 ? current : -1));
 
         return;
       }
     }
 
-    // A mão deixou de estar sobre o botão.
     toggleButtonHoveredRef.current = false;
-    setToggleButtonSelected(false);
+
+    setToggleButtonSelected((current) => (current ? false : current));
 
     // Verificar as opções narrativas.
     let foundIndex = -1;
@@ -160,10 +162,12 @@ export function useCameraControls({
     });
 
     selectedIndexRef.current = foundIndex;
-    setSelectedChoiceIndex(foundIndex);
+
+    setSelectedChoiceIndex((current) =>
+      current === foundIndex ? current : foundIndex,
+    );
   }
 
-  // Alternar entre câmara e rato/teclado.
   function toggleControlMode() {
     resetHandSelection();
 
@@ -172,7 +176,6 @@ export function useCameraControls({
     );
   }
 
-  // Confirmar a opção selecionada.
   function handleConfirm() {
     if (toggleButtonHoveredRef.current) {
       toggleControlMode();
@@ -190,10 +193,10 @@ export function useCameraControls({
 
   return {
     selectedChoiceIndex,
-    handPosition,
     toggleButtonSelected,
     choiceRefs,
     toggleButtonRef,
+    handCursorRef,
     handleHandMove,
     handleConfirm,
     toggleControlMode,

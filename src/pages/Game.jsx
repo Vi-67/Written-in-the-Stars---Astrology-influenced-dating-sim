@@ -87,10 +87,10 @@ export default function Game() {
   // Controlar a câmara.
   const {
     selectedChoiceIndex,
-    handPosition,
     toggleButtonSelected,
     choiceRefs,
     toggleButtonRef,
+    handCursorRef,
     handleHandMove,
     handleConfirm,
     toggleControlMode,
@@ -102,6 +102,7 @@ export default function Game() {
     onChoose: choose,
     sceneId,
   });
+
   //sons quando usando a câmara para selecionar e desselecionar
   useEffect(() => {
     if (controlMode !== "camera") return;
@@ -170,16 +171,12 @@ export default function Game() {
       )}
 
       {/* Cursor controlado pela mão */}
-      {controlMode === "camera" && handPosition && (
+      {controlMode === "camera" && (
         <div
+          ref={handCursorRef}
           className="vn-hand-cursor"
-          style={{
-            left: `${handPosition.x * 100}%`,
-            top: `${handPosition.y * 100}%`,
-          }}
-        >
-          ✦
-        </div>
+          style={{ display: "none" }}
+        ></div>
       )}
 
       {/* Câmara e deteção */}

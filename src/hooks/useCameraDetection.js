@@ -5,18 +5,22 @@ import {
   HandLandmarker,
 } from "@mediapipe/tasks-vision";
 
+const HAND_MODEL =
+  "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task";
+
+const FACE_MODEL =
+  "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task";
+
 export function useCameraDetection({ enabled = true, onHandMove, onConfirm }) {
   const videoRef = useRef(null);
   const handRef = useRef(null);
   const faceRef = useRef(null);
   const rafRef = useRef(null);
   const streamRef = useRef(null);
-
   const callbacksRef = useRef({ onHandMove, onConfirm });
 
   const lastConfirmRef = useRef(0);
   const mouthWasOpenRef = useRef(false);
-
   const nodBaselineRef = useRef(null);
   const nodStartedRef = useRef(false);
   const nodCooldownRef = useRef(0);
@@ -26,7 +30,6 @@ export function useCameraDetection({ enabled = true, onHandMove, onConfirm }) {
   const [faceDetected, setFaceDetected] = useState(false);
   const [mouthStatus, setMouthStatus] = useState("A aguardar");
 
-  // Manter sempre as versões atuais das funções de callback.
   useEffect(() => {
     callbacksRef.current = { onHandMove, onConfirm };
   }, [onHandMove, onConfirm]);
@@ -41,9 +44,47 @@ export function useCameraDetection({ enabled = true, onHandMove, onConfirm }) {
     }
 
     let cancelled = false;
+    let lastHandDetection = 0;
+    let lastFaceDetection = 0;
+    let lastVideoTime = -1;
     let lastHandVisible = false;
     let lastFaceVisible = false;
     let lastMouthVisible = false;
+    let lastDisplayedMouthStatus = "";
+
+    async function createHandModel(vision, delegate) {
+      return HandLandmarker.createFromOptions(vision, {
+        baseOptions: {
+          modelAssetPath: HAND_MODEL,
+          delegate,
+        },
+        runningMode: "VIDEO",
+        numHands: 1,
+      });
+    }
+
+    async function createFaceModel(vision, delegate) {
+      return FaceLandmarker.createFromOptions(vision, {
+        baseOptions: {
+          modelAssetPath: FACE_MODEL,
+          delegate,
+        },
+        runningMode: "VIDEO",
+        numFaces: 1,
+        outputFaceBlendshapes: true,
+      });
+    }
+
+    async function createModelWithFallback(createModel, vision, name) {
+      try {
+        const model = await createModel(vision, "GPU");
+        console.info(`${name}: GPU`);
+        return model;
+      } catch (gpuError) {
+        console.warn(`${name}: GPU indisponível. A tentar CPU.`, gpuError);
+        return createModel(vision, "CPU");
+      }
+    }
 
     async function start() {
       let stream = null;
@@ -58,7 +99,11 @@ export function useCameraDetection({ enabled = true, onHandMove, onConfirm }) {
         }
 
         stream = await navigator.mediaDevices.getUserMedia({
-          video: true,
+          video: {
+            width: { ideal: 640 },
+            height: { ideal: 480 },
+            frameRate: { ideal: 24, max: 30 },
+          },
           audio: false,
         });
 
@@ -68,8 +113,12 @@ export function useCameraDetection({ enabled = true, onHandMove, onConfirm }) {
         }
 
         streamRef.current = stream;
-        videoRef.current.srcObject = stream;
 
+        if (!videoRef.current) {
+          throw new Error("Elemento de vídeo não encontrado");
+        }
+
+        videoRef.current.srcObject = stream;
         await videoRef.current.play();
 
         if (cancelled) return;
@@ -82,29 +131,22 @@ export function useCameraDetection({ enabled = true, onHandMove, onConfirm }) {
 
         if (cancelled) return;
 
-        handLandmarker = await HandLandmarker.createFromOptions(vision, {
-          baseOptions: {
-            modelAssetPath:
-              "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task",
-          },
-          runningMode: "VIDEO",
-          numHands: 1,
-        });
+        handLandmarker = await createModelWithFallback(
+          createHandModel,
+          vision,
+          "Deteção de mãos",
+        );
 
         if (cancelled) {
           handLandmarker.close();
           return;
         }
 
-        faceLandmarker = await FaceLandmarker.createFromOptions(vision, {
-          baseOptions: {
-            modelAssetPath:
-              "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task",
-          },
-          runningMode: "VIDEO",
-          numFaces: 1,
-          outputFaceBlendshapes: true,
-        });
+        faceLandmarker = await createModelWithFallback(
+          createFaceModel,
+          vision,
+          "Deteção do rosto",
+        );
 
         if (cancelled) {
           handLandmarker.close();
@@ -117,125 +159,136 @@ export function useCameraDetection({ enabled = true, onHandMove, onConfirm }) {
 
         setStatus("Câmara pronta");
 
+        function updateMouthStatus(value) {
+          if (value !== lastDisplayedMouthStatus) {
+            lastDisplayedMouthStatus = value;
+            setMouthStatus(value);
+          }
+        }
+
         function detect() {
           if (cancelled) return;
 
           const video = videoRef.current;
 
-          if (!video || video.readyState < 2) {
+          if (
+            !video ||
+            video.readyState < 2 ||
+            !handRef.current ||
+            !faceRef.current
+          ) {
             rafRef.current = requestAnimationFrame(detect);
             return;
           }
 
           const now = performance.now();
 
-          if (!handRef.current || !faceRef.current) {
+          // Não analisar o mesmo frame duas vezes.
+          if (video.currentTime === lastVideoTime) {
+            rafRef.current = requestAnimationFrame(detect);
             return;
           }
 
-          // 1. DETEÇÃO DA MÃO
+          lastVideoTime = video.currentTime;
 
-          const hands = handRef.current.detectForVideo(video, now);
-          const hand = hands.landmarks?.[0];
+          // MÃO: máximo de 20 deteções por segundo.
+          if (now - lastHandDetection >= 50) {
+            lastHandDetection = now;
 
-          const handVisible = Boolean(hand);
+            const hands = handRef.current.detectForVideo(video, now);
+            const hand = hands.landmarks?.[0];
+            const visible = Boolean(hand);
 
-          if (handVisible !== lastHandVisible) {
-            lastHandVisible = handVisible;
-            setHandDetected(handVisible);
-          }
-
-          if (hand) {
-            const indexFinger = hand[8];
-
-            callbacksRef.current.onHandMove?.({
-              x: 1 - indexFinger.x,
-              y: indexFinger.y,
-            });
-          } else {
-            callbacksRef.current.onHandMove?.(null);
-          }
-
-          // 2. DETEÇÃO DO ROSTO
-
-          const faces = faceRef.current.detectForVideo(video, now);
-          const face = faces.faceLandmarks?.[0];
-
-          const faceVisible = Boolean(face);
-
-          if (faceVisible !== lastFaceVisible) {
-            lastFaceVisible = faceVisible;
-            setFaceDetected(faceVisible);
-          }
-
-          if (face) {
-            const categories = faces.faceBlendshapes?.[0]?.categories;
-
-            const jawOpen = categories?.find(
-              (item) => item.categoryName === "jawOpen",
-            )?.score;
-
-            // 3. CONFIRMAÇÃO COM A BOCA
-
-            if (typeof jawOpen === "number") {
-              const mouthOpen = jawOpen > 0.45;
-
-              if (mouthOpen !== lastMouthVisible) {
-                lastMouthVisible = mouthOpen;
-                setMouthStatus(mouthOpen ? "Boca aberta" : "Boca fechada");
-              }
-
-              if (
-                mouthOpen &&
-                !mouthWasOpenRef.current &&
-                now - lastConfirmRef.current > 1200
-              ) {
-                callbacksRef.current.onConfirm?.("mouth");
-                lastConfirmRef.current = now;
-              }
-
-              mouthWasOpenRef.current = mouthOpen;
-            } else {
-              // 4. ALTERNATIVA: ACENO AFIRMATIVO
-
-              const nose = face[1];
-              const eyeCenterY = (face[33].y + face[263].y) / 2;
-
-              const relativeNoseY = nose.y - eyeCenterY;
-
-              if (nodBaselineRef.current === null) {
-                nodBaselineRef.current = relativeNoseY;
-              }
-
-              const difference = relativeNoseY - nodBaselineRef.current;
-
-              if (difference > 0.035) {
-                nodStartedRef.current = true;
-              }
-
-              if (
-                nodStartedRef.current &&
-                difference < 0.012 &&
-                now - nodCooldownRef.current > 1500
-              ) {
-                callbacksRef.current.onConfirm?.("nod");
-
-                nodStartedRef.current = false;
-                nodCooldownRef.current = now;
-              }
-
-              if (!nodStartedRef.current) {
-                nodBaselineRef.current =
-                  nodBaselineRef.current * 0.98 + relativeNoseY * 0.02;
-              }
-
-              setMouthStatus("Confirmação por movimento da cabeça");
+            if (visible !== lastHandVisible) {
+              lastHandVisible = visible;
+              setHandDetected(visible);
             }
-          } else {
-            mouthWasOpenRef.current = false;
-            lastMouthVisible = false;
-            nodBaselineRef.current = null;
-            nodStartedRef.current = false;
+
+            callbacksRef.current.onHandMove?.(
+              hand
+                ? {
+                    x: 1 - hand[8].x,
+                    y: hand[8].y,
+                  }
+                : null,
+            );
+          }
+
+          // ROSTO: máximo de 10 deteções por segundo.
+          if (now - lastFaceDetection >= 100) {
+            lastFaceDetection = now;
+
+            const faces = faceRef.current.detectForVideo(video, now);
+            const face = faces.faceLandmarks?.[0];
+            const visible = Boolean(face);
+
+            if (visible !== lastFaceVisible) {
+              lastFaceVisible = visible;
+              setFaceDetected(visible);
+            }
+
+            if (face) {
+              const categories = faces.faceBlendshapes?.[0]?.categories;
+              const jawOpen = categories?.find(
+                (item) => item.categoryName === "jawOpen",
+              )?.score;
+
+              if (typeof jawOpen === "number") {
+                const mouthOpen = jawOpen > 0.45;
+
+                if (mouthOpen !== lastMouthVisible) {
+                  lastMouthVisible = mouthOpen;
+                  updateMouthStatus(mouthOpen ? "Boca aberta" : "Boca fechada");
+                }
+
+                if (
+                  mouthOpen &&
+                  !mouthWasOpenRef.current &&
+                  now - lastConfirmRef.current > 1200
+                ) {
+                  callbacksRef.current.onConfirm?.("mouth");
+                  lastConfirmRef.current = now;
+                }
+
+                mouthWasOpenRef.current = mouthOpen;
+              } else {
+                const nose = face[1];
+                const eyeCenterY = (face[33].y + face[263].y) / 2;
+                const relativeNoseY = nose.y - eyeCenterY;
+
+                if (nodBaselineRef.current === null) {
+                  nodBaselineRef.current = relativeNoseY;
+                }
+
+                const difference = relativeNoseY - nodBaselineRef.current;
+
+                if (difference > 0.035) {
+                  nodStartedRef.current = true;
+                }
+
+                if (
+                  nodStartedRef.current &&
+                  difference < 0.012 &&
+                  now - nodCooldownRef.current > 1500
+                ) {
+                  callbacksRef.current.onConfirm?.("nod");
+                  nodStartedRef.current = false;
+                  nodCooldownRef.current = now;
+                }
+
+                if (!nodStartedRef.current) {
+                  nodBaselineRef.current =
+                    nodBaselineRef.current * 0.98 + relativeNoseY * 0.02;
+                }
+
+                updateMouthStatus("Confirmação por movimento da cabeça");
+              }
+            } else {
+              mouthWasOpenRef.current = false;
+              lastMouthVisible = false;
+              nodBaselineRef.current = null;
+              nodStartedRef.current = false;
+            }
           }
 
           rafRef.current = requestAnimationFrame(detect);

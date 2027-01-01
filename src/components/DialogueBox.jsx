@@ -1,49 +1,66 @@
-
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 export default function DialogueBox({ scene, paused = false }) {
   const text = scene?.text || "";
 
-  const [visibleCharacters, setVisibleCharacters] = useState(0);
+  const textRef = useRef(null);
+  const positionRef = useRef(0);
 
-  // Reiniciar a animação quando o texto muda.
+  const [isTyping, setIsTyping] = useState(true);
+
+  // Reiniciar quando muda o texto.
   useEffect(() => {
-    setVisibleCharacters(0);
+    positionRef.current = 0;
+
+    if (textRef.current) {
+      textRef.current.textContent = "";
+    }
+
+    setIsTyping(text.length > 0);
   }, [text]);
 
-  // Efeito de escrita otimizado.
+  // Escrever diretamente no DOM, sem renderizações constantes.
   useEffect(() => {
-    if (paused || visibleCharacters >= text.length) return;
+    if (paused || positionRef.current >= text.length) return;
 
-    const timer = setTimeout(() => {
-      setVisibleCharacters((current) =>
-        Math.min(current + 2, text.length)
-      );
-    }, 60);
+    const timer = setInterval(() => {
+      if (!textRef.current) return;
 
-    return () => clearTimeout(timer);
-  }, [visibleCharacters, text, paused]);
+      positionRef.current = Math.min(positionRef.current + 1, text.length);
 
+      textRef.current.textContent = text.slice(0, positionRef.current);
+
+      if (positionRef.current >= text.length) {
+        clearInterval(timer);
+        setIsTyping(false);
+      }
+    }, 30);
+
+    return () => clearInterval(timer);
+  }, [text, paused]);
+
+  // Mostrar todo o texto imediatamente.
   function showFullText() {
-    if (paused) return;
-    setVisibleCharacters(text.length);
+    if (paused || !textRef.current) return;
+
+    positionRef.current = text.length;
+    textRef.current.textContent = text;
+    setIsTyping(false);
   }
 
-  // Permitir completar o texto com Espaço.
+  // Permitir completar a escrita com Espaço.
   useEffect(() => {
     function handleKeyDown(event) {
       if (
         event.code !== "Space" ||
         event.repeat ||
         paused ||
-        event.target.closest?.(
-          "button, a, input, textarea, select"
-        )
+        event.target.closest?.("button, a, input, textarea, select")
       ) {
         return;
       }
 
-      if (visibleCharacters < text.length) {
+      if (positionRef.current < text.length) {
         event.preventDefault();
         showFullText();
       }
@@ -54,29 +71,22 @@ export default function DialogueBox({ scene, paused = false }) {
     return () => {
       window.removeEventListener("keydown", handleKeyDown);
     };
-  }, [visibleCharacters, text, paused]);
+  }, [text, paused]);
 
   return (
-    <div
-      className="vn-dialogue-box"
-      onClick={showFullText}
-    >
+    <div className="vn-dialogue-box" onClick={showFullText}>
       <div className="vn-dialogue-header">
         <span className="vn-character-name">
           {scene?.speaker || "Narrador"}
         </span>
 
-        <span className="vn-chapter">
-          WRITTEN IN THE STARS
-        </span>
+        <span className="vn-chapter">WRITTEN IN THE STARS</span>
       </div>
 
       <div className="vn-dialogue-text">
         <p>
-          {text.slice(0, visibleCharacters)}
-          {visibleCharacters < text.length && !paused && (
-            <span className="vn-typing-cursor">▌</span>
-          )}
+          <span ref={textRef} />
+          {isTyping && !paused && <span className="vn-typing-cursor">▌</span>}
         </p>
       </div>
     </div>
