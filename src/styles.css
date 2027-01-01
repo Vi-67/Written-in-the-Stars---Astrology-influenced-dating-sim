@@ -4,13 +4,33 @@
 ESTILOS GERAIS
 ===================================== */
 
-:root {
-  font-family: "DM Sans", sans-serif;
-  color: #382633;
-  background: #f8e8ec;
+ :root {
+  /* Paleta funcional única: todas as cores usadas no jogo */
+  --page-background: #241625; /* fundo geral da aplicação */
+  --surface-background: #352238; /* superfícies principais */
+  --surface-panel: #493047; /* painéis e caixas */
+  --border-subtle: #69435F; /* contornos discretos */
+  --border-default: #925A7D; /* contornos principais */
+  --accent-primary: #C2769B; /* destaque principal */
+  --accent-secondary: #D894B5; /* destaque secundário */
+  --text-secondary: #E8BFD4; /* texto secundário */
+  --text-primary: #F3DCE8; /* texto principal */
+  --text-emphasis: #FFF4F8; /* texto de maior contraste */
+  --surface-deep: #1B101D; /* superfícies profundas */
+  --surface-overlay: #2B1A2E; /* sobreposições e controlos */
+  --surface-accent-muted: #56364F; /* superfícies de destaque suave */
+  --border-accent: #7A4B69; /* contornos de destaque */
+  --accent-highlight: #B66A91; /* realce suave */
+  --accent-highlight-strong: #E2AFC8; /* realce forte */
+
+  --font-main: "DM Sans", sans-serif;
+  --font-display: "Hurricane", cursive;
+
+  font-family: var(--font-main);
+  color: var(--text-primary);
+  background: var(--page-background);
   font-synthesis: none;
 }
-
 * {
   box-sizing: border-box;
 }
@@ -19,7 +39,7 @@ body {
   margin: 0;
   min-width: 320px;
   min-height: 100vh;
-  background: #f8e8ec;
+  background: var(--page-background);
 }
 
 a {
@@ -41,7 +61,7 @@ ESTRUTURA DA APLICAÇÃO
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  background: #eee6d9;
+  background: var(--page-background);
 }
 
 .topbar {
@@ -51,16 +71,16 @@ ESTRUTURA DA APLICAÇÃO
   align-items: center;
   justify-content: space-between;
   gap: 20px;
-  background: #f7f1e8;
-  border-bottom: 1px solid #d9cbbb;
+  background: var(--surface-panel);
+  border-bottom: 1px solid var(--border-default);
 }
 
 .brand {
-  font-family: "Hurricane", cursive;
+  font-family: var(--font-display);
   font-weight: 700;
   letter-spacing: 0.08em;
   font-size: 2.5rem;
-  color: #654d3b;
+  color: var(--text-primary);
 }
 
 nav {
@@ -70,14 +90,14 @@ nav {
 }
 
 nav a {
-  color: #786b5d;
+  color: var(--text-secondary);
   font-size: 0.9rem;
   transition: color 0.2s;
 }
 
 nav a.active,
 nav a:hover {
-  color: #a45e42;
+  color: var(--accent-primary);
 }
 
 .page {
@@ -88,9 +108,9 @@ nav a:hover {
 
 footer {
   padding: 24px 5vw;
-  color: #8d7e6e;
-  border-top: 1px solid #d9cbbb;
-  background: #f7f1e8;
+  color: var(--text-secondary);
+  border-top: 1px solid var(--border-default);
+  background: var(--surface-panel);
   font-size: 0.8rem;
 }
 
@@ -109,28 +129,28 @@ PÁGINA INICIAL
 
 h1 {
   font:
-    700 clamp(2.4rem, 6vw, 4.8rem)/1.08 "Playfair Display",
+    700 clamp(2.4rem, 6vw, 4.8rem)/1.08 var(--font-display),
     serif;
   margin: 10px 0 18px;
-  color: #49382d;
+  color: var(--page-background);
 }
 
 h2 {
   font:
-    600 1.4rem "Playfair Display",
+    600 1.4rem var(--font-display),
     serif;
-  color: #654d3b;
+  color: var(--text-primary);
 }
 
 .hero > p:not(.eyebrow) {
-  color: #786b5d;
+  color: var(--text-secondary);
   font-size: 1.1rem;
   line-height: 1.7;
   max-width: 620px;
 }
 
 .eyebrow {
-  color: #a45e42;
+  color: var(--accent-primary);
   letter-spacing: 0.2em;
   font-size: 0.72rem;
   font-weight: 700;
@@ -146,9 +166,9 @@ h2 {
 
 .button,
 .choice {
-  border: 1px solid #c9ad91;
-  background: #f7f1e8;
-  color: #654d3b;
+  border: 1px solid var(--border-default);
+  background: var(--surface-panel);
+  color: var(--text-primary);
   padding: 12px 18px;
   border-radius: 5px;
   cursor: pointer;
@@ -157,28 +177,27 @@ h2 {
 
 .button:hover,
 .choice:hover {
-  border-color: #a45e42;
+  border-color: var(--accent-primary);
   transform: translateY(-2px);
 }
 
 .primary {
-  background: #a45e42;
-  border-color: #a45e42;
-  color: #fff8ef;
+  background: var(--accent-primary);
+  border-color: var(--accent-primary);
+  color: var(--text-emphasis);
   font-weight: 700;
 }
 
 .panel {
-  background: #f7f1e8;
-  border: 1px solid #dfd1c0;
+  background: var(--surface-panel);
+  border: 1px solid var(--border-subtle);
   border-radius: 12px;
   padding: clamp(22px, 4vw, 42px);
-  box-shadow: 0 12px 35px #60452b12;
 }
 
 .panel p,
 .panel li {
-  color: #786b5d;
+  color: var(--text-secondary);
   line-height: 1.7;
 }
 
@@ -202,17 +221,17 @@ ESTRUTURA DO JOGO
   justify-content: space-between;
   gap: 12px;
   padding: 8px 8px 16px;
-  color: #a45e42;
+  color: var(--accent-primary);
   font-size: 0.85rem;
 }
 
 .scene-art {
   min-height: 300px;
   border-radius: 10px;
-  background: linear-gradient(135deg, #c8b99e, #8e806b 60%, #493d35);
+  background: var(--surface-background);
   display: grid;
   place-items: center;
-  color: #fff8ef;
+  color: var(--text-emphasis);
   letter-spacing: 0.12em;
   font-size: 0.75rem;
   text-align: center;
@@ -220,7 +239,7 @@ ESTRUTURA DO JOGO
 }
 
 .dialogue {
-  background: #49382d;
+  background: var(--page-background);
   margin-top: 14px;
   padding: 22px;
   border-radius: 8px;
@@ -229,11 +248,11 @@ ESTRUTURA DO JOGO
 
 .dialogue p {
   line-height: 1.65;
-  color: #f7f1e8;
+  color: var(--surface-panel);
 }
 
 .character {
-  color: #e4c49b !important;
+  color: var(--text-secondary) !important;
   font-weight: 700;
   margin-top: 0;
 }
@@ -244,8 +263,8 @@ ESTRUTURA DO JOGO
 }
 
 .side-panel {
-  background: #f7f1e8;
-  border: 1px solid #dfd1c0;
+  background: var(--surface-panel);
+  border: 1px solid var(--border-subtle);
   padding: 20px;
   border-radius: 12px;
 }
@@ -256,7 +275,7 @@ TEXTOS AUXILIARES
 
 .muted,
 .small-note {
-  color: #8d7e6e;
+  color: var(--text-secondary);
   font-size: 0.85rem;
   line-height: 1.5;
 }
@@ -270,7 +289,7 @@ CÂMARA
 }
 
 .camera-video {
-  background: #302820;
+  background: var(--surface-deep);
   transform: scaleX(-1);
 }
 
@@ -279,7 +298,7 @@ CÂMARA
   gap: 4px;
   font-size: 0.65rem;
   margin-top: 7px;
-  color: #786b5d;
+  color: var(--text-secondary);
 }
 
 /* =====================================
@@ -295,15 +314,15 @@ DEFINIÇÕES
 .settings label {
   display: grid;
   gap: 8px;
-  color: #654d3b;
+  color: var(--text-primary);
 }
 
 .settings input:not([type="checkbox"]),
 .settings select {
   width: 100%;
-  background: #fffaf3;
-  color: #49382d;
-  border: 1px solid #d9cbbb;
+  background: var(--surface-panel);
+  color: var(--page-background);
+  border: 1px solid var(--border-default);
   padding: 12px;
   border-radius: 6px;
 }
@@ -323,8 +342,8 @@ RANKING
 
 .ranking-list li {
   padding: 12px 0;
-  border-bottom: 1px solid #dfd1c0;
-  color: #654d3b;
+  border-bottom: 1px solid var(--border-subtle);
+  color: var(--text-primary);
 }
 
 .ranking-list span,
@@ -333,7 +352,7 @@ RANKING
 }
 
 .ranking-list small {
-  color: #8d7e6e;
+  color: var(--text-secondary);
 }
 
 /* =====================================
@@ -349,18 +368,16 @@ VISUAL NOVEL — ECRÃ E FUNDO
   height: 100dvh;
   overflow: hidden;
   isolation: isolate;
-  background: #382633;
-  color: #fff3f5;
-  font-family: "DM Sans", sans-serif;
+  background: var(--text-primary);
+  color: var(--text-emphasis);
+  font-family: var(--font-main);
 }
 
 .vn-background {
   position: absolute;
   inset: 0;
   z-index: 0;
-  background-image:
-    linear-gradient(180deg, rgba(56, 38, 51, 0.05), rgba(56, 38, 51, 0.65)),
-    url("/images/bg-classroom.png");
+  background-image: url("/images/bg-classroom.png");
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
@@ -381,10 +398,9 @@ VISUAL NOVEL — HUD
   justify-content: flex-end;
   align-items: center;
   gap: 16px;
-  color: #fff5e8;
+  color: var(--text-emphasis);
   font-size: 0.78rem;
   letter-spacing: 0.08em;
-  text-shadow: 0 2px 8px #0008;
 }
 
 .vn-hud-info {
@@ -419,7 +435,6 @@ VISUAL NOVEL — PERSONAGEM
   height: 100%;
   object-fit: contain;
   object-position: center bottom;
-  filter: drop-shadow(0 8px 18px rgba(56, 38, 51, 0.2));
   animation: character-appear 0.8s ease-out both;
 }
 
@@ -431,20 +446,15 @@ VISUAL NOVEL — PERSONAGEM
   justify-content: center;
   align-items: center;
   gap: 10px;
-  border: 1px dashed rgba(255, 245, 232, 0.4);
+  border: 1px dashed var(--text-primary);
   border-radius: 48% 48% 4px 4px;
-  background: linear-gradient(
-    180deg,
-    rgba(255, 245, 232, 0.13),
-    rgba(48, 39, 31, 0.18)
-  );
-  color: #fff5e8;
-  text-shadow: 0 2px 8px #0008;
+  background: var(--surface-panel);
+  color: var(--text-emphasis);
   text-align: center;
 }
 
 .vn-character-placeholder span {
-  font-family: "Hurricane", cursive;
+  font-family: var(--font-display);
   font-size: 2.5rem;
 }
 
@@ -474,11 +484,9 @@ VISUAL NOVEL — CAIXA DE DIÁLOGO
 
   padding: 22px 30px 24px;
 
-  background: rgba(56, 38, 51, 0.96);
-  border: 1px solid #d8b77e;
+  background: var(--surface-background);
+  border: 1px solid var(--accent-secondary);
   border-radius: 5px;
-
-  box-shadow: 0 12px 45px rgba(28, 21, 15, 0.3);
   backdrop-filter: blur(8px);
 }
 
@@ -488,18 +496,18 @@ VISUAL NOVEL — CAIXA DE DIÁLOGO
   align-items: center;
   gap: 12px;
   padding-bottom: 12px;
-  border-bottom: 1px solid rgba(218, 190, 151, 0.28);
+  border-bottom: 1px solid var(--border-accent);
 }
 
 .vn-character-name {
-  color: #e8bfc9;
-  font-family: "Hurricane", cursive;
+  color: var(--accent-secondary);
+  font-family: var(--font-display);
   font-size: 2.5rem;
   font-weight: 600;
 }
 
 .vn-chapter {
-  color: #d87eba;
+  color: var(--accent-secondary);
   font-size: 0.65rem;
   letter-spacing: 0.12em;
 }
@@ -511,24 +519,23 @@ VISUAL NOVEL — CAIXA DE DIÁLOGO
 
 .vn-dialogue-text p {
   margin: 8px 0;
-  color: #f3eadc;
+  color: var(--text-primary);
   font-size: 1rem;
   line-height: 1.8;
 }
 
 .vn-dialogue-hint {
   padding-top: 9px;
-  color: #f3eadc;
+  color: var(--text-primary);
   font-size: 0.62rem;
   letter-spacing: 0.13em;
   text-align: right;
-  text-shadow: 0 2px 6px #0009;
 }
 
 .vn-typing-cursor {
   display: inline;
   margin-left: 2px;
-  color: #e8bfc9;
+  color: var(--accent-secondary);
   animation: typingBlink 0.8s steps(2, start) infinite;
 }
 
@@ -555,10 +562,10 @@ VISUAL NOVEL — ESCOLHAS
   align-items: center;
   gap: 16px;
   padding: 12px 15px;
-  border: 1px solid rgba(232, 191, 201, 0.4);
+  border: 1px solid var(--accent-primary);
   border-radius: 3px;
-  background: rgba(248, 232, 236, 0.05);
-  color: #fff3f5;
+  background: var(--border-subtle);
+  color: var(--text-emphasis);
   text-align: left;
   cursor: pointer;
   transition:
@@ -568,17 +575,16 @@ VISUAL NOVEL — ESCOLHAS
 
 .vn-choice:hover,
 .vn-choice.is-selected {
-  background: rgba(201, 130, 152, 0.2);
-  border-color: #e8bfc9;
+  background: var(--surface-accent-muted);
+  border-color: var(--accent-secondary);
 }
 
 .vn-choice.is-selected {
-  box-shadow: 0 0 12px rgba(232, 191, 201, 0.2);
   transform: translateX(5px);
 }
 
 .vn-choice span {
-  color: #e8bfc9;
+  color: var(--accent-secondary);
 }
 
 /* OPÇÕES DE ESCOLHA - painel */
@@ -601,7 +607,7 @@ VISUAL NOVEL — ESCOLHAS
 }
 
 .vn-choices-title {
-  color: #d8b77e;
+  color: var(--accent-secondary);
   font-size: 11px;
   letter-spacing: 2px;
   text-align: center;
@@ -620,10 +626,10 @@ VISUAL NOVEL — ESCOLHAS
 
   padding: 14px 18px;
 
-  background: rgba(56, 38, 51, 0.94);
-  color: #f8e8ec;
+  background: var(--surface-panel);
+  color: var(--page-background);
 
-  border: 1px solid #c98298;
+  border: 1px solid var(--accent-secondary);
   border-radius: 10px;
 
   font-size: 14px;
@@ -635,12 +641,11 @@ VISUAL NOVEL — ESCOLHAS
 
 .vn-choices-panel .vn-choice:hover,
 .vn-choices-panel .vn-choice.is-selected {
-  background: #e8bfc9;
-  color: #382633;
-  border-color: #d8b77e;
+  background: var(--accent-secondary);
+  color: var(--text-primary);
+  border-color: var(--accent-secondary);
 
   transform: scale(1.04);
-  box-shadow: 0 0 15px rgba(216, 183, 126, 0.35);
 }
 
 /* =====================================
@@ -660,10 +665,10 @@ VISUAL NOVEL — BOTÕES FINAIS
   align-items: center;
   justify-content: center;
   padding: 11px 16px;
-  border: 1px solid #b99c76;
+  border: 1px solid var(--accent-secondary);
   border-radius: 3px;
   background: transparent;
-  color: #f3eadc;
+  color: var(--text-primary);
   cursor: pointer;
   font-size: 0.85rem;
   transition: background 0.2s ease;
@@ -671,7 +676,7 @@ VISUAL NOVEL — BOTÕES FINAIS
 
 .vn-actions button:hover,
 .vn-actions a:hover {
-  background: rgba(201, 130, 152, 0.2);
+  background: var(--surface-accent-muted);
 }
 
 /* =====================================
@@ -685,10 +690,10 @@ VISUAL NOVEL — CÂMARA
   left: 20px;
   width: min(190px, 24vw);
   padding: 8px;
-  border: 1px solid rgba(218, 190, 151, 0.5);
+  border: 1px solid var(--accent-secondary);
   border-radius: 4px;
-  background: rgba(43, 36, 29, 0.9);
-  color: #f3eadc;
+  background: var(--surface-overlay);
+  color: var(--text-primary);
   font-size: 0.68rem;
 }
 
@@ -710,9 +715,9 @@ VISUAL NOVEL — CRÉDITO DA API
   width: auto;
   max-width: max-content;
   padding: 7px 12px;
-  background: rgba(56, 38, 51, 0.85);
-  color: #f8e8ec;
-  border: 1px solid rgba(232, 191, 201, 0.35);
+  background: var(--surface-deep);
+  color: var(--page-background);
+  border: 1px solid var(--border-default);
   border-radius: 20px;
   font-size: 10px;
   line-height: 1.4;
@@ -720,7 +725,7 @@ VISUAL NOVEL — CRÉDITO DA API
 }
 
 .vn-api-credit a {
-  color: #e8bfc9;
+  color: var(--accent-secondary);
   text-decoration: underline;
 }
 
@@ -737,11 +742,10 @@ VISUAL NOVEL — CURSOR DA MÃO
   align-items: center;
   justify-content: center;
   transform: translate(-50%, -50%);
-  color: #713f55;
-  background: #f8e8ec;
-  border: 2px solid #e8bfc9;
+  color: var(--border-default);
+  background: var(--page-background);
+  border: 2px solid var(--accent-secondary);
   border-radius: 50%;
-  box-shadow: 0 0 12px rgba(232, 191, 201, 0.8);
   pointer-events: none;
   font-size: 19px;
   will-change: left, top;
@@ -761,9 +765,9 @@ VISUAL NOVEL — BOTÃO DA CÂMARA
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #f8e8ec;
-  background: rgba(56, 38, 51, 0.95);
-  border: 1px solid #d8b77e;
+  color: var(--page-background);
+  background: var(--surface-background);
+  border: 1px solid var(--accent-secondary);
   border-radius: 50%;
   cursor: pointer;
   transition: 0.2s ease;
@@ -771,9 +775,8 @@ VISUAL NOVEL — BOTÃO DA CÂMARA
 
 .vn-camera-toggle:hover,
 .vn-camera-toggle.selected {
-  background: #713f55;
+  background: var(--border-default);
   transform: scale(1.08);
-  box-shadow: 0 0 14px rgba(216, 183, 126, 0.5);
 }
 
 .vn-camera-toggle svg {
@@ -882,11 +885,11 @@ Botão Mute e Modo Camera
   align-items: center;
   justify-content: center;
 
-  border: 1px solid rgba(216, 183, 126, 0.7);
+  border: 1px solid var(--text-secondary);
   border-radius: 50%;
 
-  background: rgba(56, 38, 51, 0.95);
-  color: #f3eadc;
+  background: var(--surface-background);
+  color: var(--text-primary);
 
   cursor: pointer;
   transition:
@@ -905,7 +908,7 @@ Botão Mute e Modo Camera
 }
 
 .vn-mute-toggle:hover {
-  background: #713f55;
+  background: var(--border-default);
   transform: scale(1.05);
 }
 
@@ -924,10 +927,10 @@ Menu de pausa
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 1px solid rgba(216, 183, 126, 0.7);
+  border: 1px solid var(--text-secondary);
   border-radius: 50%;
-  background: rgba(56, 38, 51, 0.95);
-  color: #f3eadc;
+  background: var(--surface-background);
+  color: var(--text-primary);
   cursor: pointer;
   transition:
     background 0.2s,
@@ -935,7 +938,7 @@ Menu de pausa
 }
 
 .vn-pause-toggle:hover {
-  background: #713f55;
+  background: var(--border-default);
   transform: scale(1.05);
 }
 
@@ -947,7 +950,7 @@ Menu de pausa
   align-items: center;
   justify-content: center;
   padding: 20px;
-  background: rgba(25, 16, 24, 0.72);
+  background: var(--surface-deep);
   backdrop-filter: blur(5px);
 }
 
@@ -955,29 +958,28 @@ Menu de pausa
   width: min(420px, 90vw);
   padding: 36px;
   text-align: center;
-  color: #f3eadc;
-  background: #382633;
-  border: 1px solid #d8b77e;
+  color: var(--text-primary);
+  background: var(--text-primary);
+  border: 1px solid var(--accent-secondary);
   border-radius: 6px;
-  box-shadow: 0 15px 50px rgba(0, 0, 0, 0.35);
 }
 
 .vn-pause-eyebrow {
-  color: #e8bfc9;
+  color: var(--accent-secondary);
   font-size: 0.7rem;
   letter-spacing: 0.16em;
 }
 
 .vn-pause-menu h2 {
   margin: 18px 0 8px;
-  color: #f8e8ec;
+  color: var(--page-background);
   font-family: Georgia, serif;
   font-size: 2rem;
   font-weight: normal;
 }
 
 .vn-pause-menu p {
-  color: #e8bfc9;
+  color: var(--accent-secondary);
   margin-bottom: 28px;
 }
 
@@ -991,10 +993,10 @@ Menu de pausa
   display: block;
   width: 100%;
   padding: 13px;
-  border: 1px solid #c98298;
+  border: 1px solid var(--accent-secondary);
   border-radius: 4px;
   background: transparent;
-  color: #f8e8ec;
+  color: var(--page-background);
   font: inherit;
   text-align: center;
   text-decoration: none;
@@ -1003,15 +1005,15 @@ Menu de pausa
 }
 
 .vn-pause-actions button:first-child {
-  background: #d8b77e;
-  border-color: #d8b77e;
-  color: #382633;
+  background: var(--accent-secondary);
+  border-color: var(--accent-secondary);
+  color: var(--text-primary);
 }
 
 .vn-pause-actions button:hover,
 .vn-pause-actions a:hover {
-  background: #713f55;
-  color: #f8e8ec;
+  background: var(--border-default);
+  color: var(--page-background);
 }
 
 /* =====================================
@@ -1032,7 +1034,7 @@ Botão skip texto
   border: none;
   background: transparent;
 
-  color: #e8bfc9;
+  color: var(--accent-secondary);
   font-family: inherit;
   font-size: 0.7rem;
   letter-spacing: 0.04em;
@@ -1042,7 +1044,7 @@ Botão skip texto
 }
 
 .vn-skip-text:hover {
-  color: #d8b77e;
+  color: var(--accent-secondary);
 }
 
 .vn-skip-text span {
@@ -1061,16 +1063,14 @@ Botão skip texto
 
   padding: 8px 14px;
 
-  color: #fff5e8;
-  background: rgba(56, 38, 51, 0.88);
-  border: 1px solid rgba(232, 191, 201, 0.45);
+  color: var(--text-emphasis);
+  background: var(--surface-background);
+  border: 1px solid var(--accent-secondary);
   border-radius: 20px;
 
   font-size: 0.8rem;
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.08em;
-
-  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
 }
 
 .vn-top-left-info {
@@ -1095,10 +1095,101 @@ Botão skip texto
 .vn-story-time {
   position: static;
   display: block;
-  color: #fff5e8;
+  color: var(--text-emphasis);
   font-size: 1rem;
   font-weight: 600;
   letter-spacing: 0.12em;
-  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
   white-space: nowrap;
+}
+/* =====================================
+MENUS E PÁGINAS — INTERFACE ESCURA
+===================================== */
+
+.app-shell,
+body {
+  background: var(--page-background);
+  color: var(--text-primary);
+}
+
+.topbar,
+footer,
+.panel,
+.side-panel {
+  background: var(--surface-background);
+  border-color: var(--border-subtle);
+  color: var(--text-primary);
+}
+
+.brand,
+h1,
+h2,
+.settings label,
+.ranking-list li {
+  color: var(--text-primary);
+}
+
+nav a,
+.hero > p:not(.eyebrow),
+.panel p,
+.panel li,
+.ranking-list small,
+.muted,
+.small-note {
+  color: var(--text-secondary);
+}
+
+.button,
+.choice,
+.settings input:not([type="checkbox"]),
+.settings select {
+  background: var(--surface-panel);
+  border-color: var(--border-default);
+  color: var(--text-emphasis);
+}
+
+.button:hover,
+.choice:hover {
+  background: var(--border-subtle);
+  border-color: var(--accent-secondary);
+}
+
+.primary {
+  background: var(--border-default);
+  border-color: var(--border-default);
+  color: var(--text-emphasis);
+}
+
+.ranking-list li {
+  border-color: var(--border-subtle);
+}
+
+/* Menu de pausa com o mesmo fundo escuro das caixas de diálogo */
+.vn-pause-menu {
+  background: var(--surface-background);
+  color: var(--text-primary);
+  border-color: var(--accent-secondary);
+}
+
+.vn-pause-menu h2,
+.vn-pause-menu p {
+  color: var(--text-primary);
+}
+
+.vn-pause-actions button,
+.vn-pause-actions a {
+  background: var(--surface-panel);
+  border-color: var(--border-default);
+  color: var(--text-emphasis);
+}
+
+.vn-pause-actions button:first-child {
+  background: var(--border-default);
+  border-color: var(--border-default);
+  color: var(--text-emphasis);
+}
+
+.vn-pause-actions button:hover,
+.vn-pause-actions a:hover {
+  background: var(--border-subtle);
+  color: var(--text-emphasis);
 }
