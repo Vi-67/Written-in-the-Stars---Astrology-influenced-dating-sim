@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useGame } from "../context/GameContext";
-import { story } from "../data/story";
+import { story, initialSceneId } from "../data/story";
 import { getAstrologyData } from "../services/astrologyApi";
 import { useGameMusic } from "../hooks/useGameMusic.js";
 import GameHUD from "../components/GameHUD.jsx";
@@ -23,33 +23,32 @@ export default function Game() {
     setSoundEnabled,
   } = useGame();
 
-  const [sceneId, setSceneId] = useState("start");
+  const [sceneId, setSceneId] = useState(initialSceneId);
   const [astrology, setAstrology] = useState(null);
   const [finished, setFinished] = useState(false);
   const [paused, setPaused] = useState(false);
-
-  useGameMusic(astrology?.mood, soundEnabled, paused);
 
   const scoreSavedRef = useRef(false);
 
   const scene = story[sceneId];
   const choices = scene?.choices || [];
 
-  // Carregar dados astrológicos.
+  useGameMusic(astrology?.mood, soundEnabled, paused, scene?.music);
+
+  // Carregar os dados astrológicos uma vez por partida.
   useEffect(() => {
     let active = true;
 
     getAstrologyData().then((data) => {
-      if (active) {
-        setAstrology(data);
-      }
+      if (active) setAstrology(data);
     });
 
     return () => {
       active = false;
     };
   }, []);
-  // pausa
+
+  // Pausar ou retomar com Escape.
   useEffect(() => {
     function handleKeyDown(event) {
       if (event.key === "Escape" && !finished) {
@@ -64,12 +63,10 @@ export default function Game() {
     };
   }, [finished]);
 
-  // Escolher uma opção narrativa.
   function choose(choice) {
     if (!choice || finished || paused) return;
 
     const finalScore = score + (choice.points || 0);
-
     setScore(finalScore);
 
     if (choice.next === "ending") {
@@ -79,12 +76,19 @@ export default function Game() {
       }
 
       setFinished(true);
+      return;
+    }
+
+    if (!story[choice.next]) {
+      console.error(
+        `A escolha aponta para uma cena inexistente: ${choice.next}`,
+      );
+      return;
     }
 
     setSceneId(choice.next);
   }
 
-  // Controlar a câmara.
   const {
     selectedChoiceIndex,
     toggleButtonSelected,
@@ -98,37 +102,34 @@ export default function Game() {
   } = useCameraControls({
     setControlMode,
     choices,
-    finished,
+    finished: finished || paused,
     onChoose: choose,
     sceneId,
   });
 
-  //sons quando usando a câmara para selecionar e desselecionar
+  // Som de seleção quando se utiliza a câmara.
   useEffect(() => {
-    if (controlMode !== "camera") return;
+    if (controlMode !== "camera" || paused) return;
 
     document.dispatchEvent(new Event("camera-selection-change"));
-  }, [selectedChoiceIndex, toggleButtonSelected, controlMode]);
+  }, [selectedChoiceIndex, toggleButtonSelected, controlMode, paused]);
 
-  // Reiniciar o jogo.
   function restart() {
     scoreSavedRef.current = false;
-
-    setSceneId("start");
+    setSceneId(initialSceneId);
     setScore(0);
     setFinished(false);
     setPaused(false);
-
     resetHandSelection();
   }
 
   return (
     <main className="vn-screen">
-      <CharacterStage />
+      <CharacterStage background={scene?.background} />
 
       <GameHUD score={score} astrology={astrology} />
 
-      {!finished && (
+      {!finished && !paused && (
         <button
           type="button"
           className="vn-pause-toggle"
@@ -161,7 +162,7 @@ export default function Game() {
         )}
       </section>
 
-      {!finished && (
+      {!finished && !paused && (
         <ChoicesPanel
           choices={choices}
           selectedChoiceIndex={selectedChoiceIndex}
@@ -170,24 +171,22 @@ export default function Game() {
         />
       )}
 
-      {/* Cursor controlado pela mão */}
       {controlMode === "camera" && (
         <div
           ref={handCursorRef}
           className="vn-hand-cursor"
           style={{ display: "none" }}
-        ></div>
+        />
       )}
 
-      {/* Câmara e deteção */}
       {controlMode === "camera" && (
-        <CameraWidget onHandMove={handleHandMove} onConfirm={handleConfirm} />
+        <CameraWidget
+          onHandMove={paused ? undefined : handleHandMove}
+          onConfirm={paused ? undefined : handleConfirm}
+        />
       )}
 
-      {/* Botão para alternar os controlos */}
       <div className="vn-bottom-controls">
-        {/* Mantém aqui o teu botão atual da câmara, sem alterar a sua lógica. */}
-
         <button
           type="button"
           className="vn-mute-toggle"
@@ -198,14 +197,14 @@ export default function Game() {
           {soundEnabled ? (
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M11 5 6 9H3v6h3l5 4V5Z" />
-              <path d="m16 9 5 6" />
-              <path d="m21 9-5 6" />
+              <path d="M15.5 8.5a5 5 0 0 1 0 7" />
+              <path d="M19 5a10 10 0 0 1 0 14" />
             </svg>
           ) : (
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M11 5 6 9H3v6h3l5 4V5Z" />
-              <path d="M15.5 8.5a5 5 0 0 1 0 7" />
-              <path d="M19 5a10 10 0 0 1 0 14" />
+              <path d="m16 9 5 6" />
+              <path d="m21 9-5 6" />
             </svg>
           )}
         </button>
@@ -260,19 +259,11 @@ export default function Game() {
           )}
         </button>
       </div>
-      {/* menu de pausa */}
+
       {paused && !finished && (
         <PauseMenu onResume={() => setPaused(false)} onRestart={restart} />
       )}
-      {!finished && !paused && (
-        <ChoicesPanel
-          choices={choices}
-          selectedChoiceIndex={selectedChoiceIndex}
-          choiceRefs={choiceRefs}
-          onChoose={choose}
-        />
-      )}
-      {/* Crédito da API */}
+
       <div className="vn-api-credit">
         Powered by{" "}
         <a

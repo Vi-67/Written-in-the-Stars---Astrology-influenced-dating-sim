@@ -1,24 +1,51 @@
-// Substitui estes exemplos pela tua história.
-// Cada cena tem um id, personagem, texto e opções que levam a outra cena.
-export const story = {
-  start: {
-    character: 'Narrador',
-    text: 'A tua história começa aqui. Substitui este texto pelo primeiro momento da tua Visual Novel.',
-    choices: [
-      { label: 'Continuar', next: 'scene2', points: 10 },
-      { label: 'Investigar o cenário', next: 'scene2', points: 5 }
-    ]
-  },
-  scene2: {
-    character: 'Personagem',
-    text: 'Esta é uma segunda cena de exemplo. Podes criar quantas cenas quiseres.',
-    choices: [
-      { label: 'Avançar', next: 'ending', points: 10 }
-    ]
-  },
-  ending: {
-    character: 'Narrador',
-    text: 'Fim deste pequeno exemplo. Acrescenta mais cenas e finais.',
-    choices: []
-  }
-};
+const PLACEHOLDER_TEXT =
+  "isto é um dialogo placeholder! vou colocar aqui o meu dialogo";
+
+const sceneDefinitions = [
+  { id: 1, background: "bg-room.png", music: "mus-alonetime-main" },
+  { id: 2, background: "bg-classroom.png", music: "mus-alonetime-loop" },
+  { id: 3, background: "bg-outside.png", music: "mood" },
+  { id: 4, background: "bg-classroom.png", music: "mood" },
+  { id: 5, background: "bg-outside.png", music: "mus-alonetime-loop" },
+  { id: 6, background: "bg-cafe.png", music: "mood" },
+  { id: 7, background: "bg-classroom.png", music: "mus-alonetime-loop" },
+  { id: 8, background: "bg-classroom.png", music: "mood" },
+  { id: 9, background: "bg-finale.png", music: "mus-contemplative" },
+];
+
+function createSceneEntries() {
+  const entries = {};
+
+  sceneDefinitions.forEach((scene) => {
+    for (let dialogueNumber = 1; dialogueNumber <= 3; dialogueNumber += 1) {
+      const currentId = `scene${scene.id}_dialogue${dialogueNumber}`;
+
+      const nextId =
+        dialogueNumber === 3
+          ? scene.id === 9
+            ? "ending"
+            : `scene${scene.id + 1}_dialogue1`
+          : `scene${scene.id}_dialogue${dialogueNumber + 1}`;
+
+      entries[currentId] = {
+        id: currentId,
+        sceneNumber: scene.id,
+        dialogueNumber,
+        speaker: "Narrador",
+        text: PLACEHOLDER_TEXT,
+        background: scene.background,
+        music: scene.music,
+        choices: [1, 2, 3].map((choiceNumber) => ({
+          label: `escolha ${choiceNumber}`,
+          next: nextId,
+          points: 0,
+        })),
+      };
+    }
+  });
+
+  return entries;
+}
+
+export const story = createSceneEntries();
+export const initialSceneId = "scene1_dialogue1";

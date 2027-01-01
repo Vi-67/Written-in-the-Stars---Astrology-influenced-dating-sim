@@ -7,25 +7,33 @@ const MUSIC_FILES = {
   contemplativa: "/audio/mus-contemplative.wav",
 };
 
-export function useGameMusic(mood, soundEnabled, paused = false) {
+const PAUSE_MUSIC = "/audio/mus-pause.wav";
+
+export function useGameMusic(
+  mood,
+  soundEnabled,
+  paused = false,
+  sceneMusic = "mood",
+) {
   const gameAudioRef = useRef(null);
   const pauseAudioRef = useRef(null);
 
-  // Criar e gerir as duas músicas.
+  // Uma cena pode usar uma faixa fixa ou a faixa correspondente ao mood.
+  const musicPath =
+    sceneMusic === "mood" ? MUSIC_FILES[mood] : `/audio/${sceneMusic}.wav`;
+
   useEffect(() => {
-    if (!soundEnabled || !mood) {
+    if (!soundEnabled || !musicPath) {
+      gameAudioRef.current = null;
+      pauseAudioRef.current = null;
       return;
     }
-
-    const musicPath = MUSIC_FILES[mood];
-
-    if (!musicPath) return;
 
     const gameAudio = new Audio(musicPath);
     gameAudio.loop = true;
     gameAudio.volume = 0.35;
 
-    const pauseAudio = new Audio("/audio/mus-pause.wav");
+    const pauseAudio = new Audio(PAUSE_MUSIC);
     pauseAudio.loop = true;
     pauseAudio.volume = 0.35;
 
@@ -47,9 +55,8 @@ export function useGameMusic(mood, soundEnabled, paused = false) {
         pauseAudioRef.current = null;
       }
     };
-  }, [mood, soundEnabled]);
+  }, [musicPath, soundEnabled]);
 
-  // Alternar entre música normal e música de pausa.
   useEffect(() => {
     const gameAudio = gameAudioRef.current;
     const pauseAudio = pauseAudioRef.current;
@@ -90,5 +97,5 @@ export function useGameMusic(mood, soundEnabled, paused = false) {
       document.removeEventListener("pointerdown", startMusic);
       document.removeEventListener("keydown", startMusic);
     };
-  }, [paused, soundEnabled, mood]);
+  }, [paused, soundEnabled, musicPath]);
 }

@@ -2,13 +2,14 @@ import { useEffect, useRef, useState } from "react";
 
 export default function DialogueBox({ scene, paused = false }) {
   const text = scene?.text || "";
+  const dialogueId = scene?.id;
 
   const textRef = useRef(null);
   const positionRef = useRef(0);
 
   const [isTyping, setIsTyping] = useState(true);
 
-  // Reiniciar quando muda o texto.
+  // Reiniciar a escrita sempre que muda o diálogo.
   useEffect(() => {
     positionRef.current = 0;
 
@@ -17,9 +18,9 @@ export default function DialogueBox({ scene, paused = false }) {
     }
 
     setIsTyping(text.length > 0);
-  }, [text]);
+  }, [dialogueId, text]);
 
-  // Escrever diretamente no DOM, sem renderizações constantes.
+  // Efeito de escrita sem renderizações constantes do React.
   useEffect(() => {
     if (paused || positionRef.current >= text.length) return;
 
@@ -37,7 +38,7 @@ export default function DialogueBox({ scene, paused = false }) {
     }, 30);
 
     return () => clearInterval(timer);
-  }, [text, paused]);
+  }, [dialogueId, text, paused]);
 
   // Mostrar todo o texto imediatamente.
   function showFullText() {
@@ -71,7 +72,7 @@ export default function DialogueBox({ scene, paused = false }) {
     return () => {
       window.removeEventListener("keydown", handleKeyDown);
     };
-  }, [text, paused]);
+  }, [dialogueId, text, paused]);
 
   return (
     <div className="vn-dialogue-box" onClick={showFullText}>

@@ -37,7 +37,6 @@ export function useCameraControls({
 
   useEffect(() => {
     resetHandSelection();
-    choiceRefs.current = [];
   }, [sceneId]);
 
   function handleHandMove(position) {
