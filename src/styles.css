@@ -59,7 +59,7 @@ ESTRUTURA DA APLICAÇÃO
   font-family: "Hurricane", cursive;
   font-weight: 700;
   letter-spacing: 0.08em;
-  font-size: 0.95rem;
+  font-size: 2.5rem;
   color: #654d3b;
 }
 
@@ -445,7 +445,7 @@ VISUAL NOVEL — PERSONAGEM
 
 .vn-character-placeholder span {
   font-family: "Hurricane", cursive;
-  font-size: 1.3rem;
+  font-size: 2.5rem;
 }
 
 .vn-character-placeholder small {
@@ -494,7 +494,7 @@ VISUAL NOVEL — CAIXA DE DIÁLOGO
 .vn-character-name {
   color: #e8bfc9;
   font-family: "Hurricane", cursive;
-  font-size: 1.2rem;
+  font-size: 2.5rem;
   font-weight: 600;
 }
 
