@@ -82,7 +82,10 @@ export function useCameraDetection({ enabled = true, onHandMove, onConfirm }) {
         return model;
       } catch (gpuError) {
         console.warn(`${name}: GPU indisponível. A tentar CPU.`, gpuError);
-        return createModel(vision, "CPU");
+
+        const model = await createModel(vision, "CPU");
+        console.info(`${name}: CPU`);
+        return model;
       }
     }
 
@@ -131,22 +134,29 @@ export function useCameraDetection({ enabled = true, onHandMove, onConfirm }) {
 
         if (cancelled) return;
 
-        handLandmarker = await createModelWithFallback(
-          createHandModel,
-          vision,
-          "Deteção de mãos",
-        );
+        // Inicializar os dois modelos em simultâneo.
+        const results = await Promise.allSettled([
+          createModelWithFallback(createHandModel, vision, "Deteção de mãos"),
+          createModelWithFallback(createFaceModel, vision, "Deteção do rosto"),
+        ]);
 
-        if (cancelled) {
-          handLandmarker.close();
-          return;
+        handLandmarker =
+          results[0].status === "fulfilled" ? results[0].value : null;
+
+        faceLandmarker =
+          results[1].status === "fulfilled" ? results[1].value : null;
+
+        // Se um dos modelos falhar, libertar o outro.
+        if (results.some((result) => result.status === "rejected")) {
+          handLandmarker?.close();
+          faceLandmarker?.close();
+
+          const failedModel = results.find(
+            (result) => result.status === "rejected",
+          );
+
+          throw failedModel.reason;
         }
-
-        faceLandmarker = await createModelWithFallback(
-          createFaceModel,
-          vision,
-          "Deteção do rosto",
-        );
 
         if (cancelled) {
           handLandmarker.close();
@@ -252,6 +262,7 @@ export function useCameraDetection({ enabled = true, onHandMove, onConfirm }) {
 
                 mouthWasOpenRef.current = mouthOpen;
               } else {
+                // Alternativa: confirmação através de um aceno afirmativo.
                 const nose = face[1];
                 const eyeCenterY = (face[33].y + face[263].y) / 2;
                 const relativeNoseY = nose.y - eyeCenterY;
