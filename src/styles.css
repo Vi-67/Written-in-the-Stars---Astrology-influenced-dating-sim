@@ -523,6 +523,19 @@ VISUAL NOVEL — CAIXA DE DIÁLOGO
   text-shadow: 0 2px 6px #0009;
 }
 
+.vn-typing-cursor {
+  display: inline;
+  margin-left: 2px;
+  color: #e8bfc9;
+  animation: typingBlink 0.8s steps(2, start) infinite;
+}
+
+@keyframes typingBlink {
+  to {
+    visibility: hidden;
+  }
+}
+
 /* =====================================
 VISUAL NOVEL — ESCOLHAS
 ===================================== */

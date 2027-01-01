@@ -156,7 +156,7 @@ export default function Game() {
         {finished ? (
           <GameEnding score={score} onRestart={restart} />
         ) : (
-          <DialogueBox scene={scene} />
+          <DialogueBox scene={scene} paused={paused} />
         )}
       </section>
 
