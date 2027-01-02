@@ -86,7 +86,7 @@ export default function Game() {
       .catch((error) => {
         console.error("Erro ao carregar dados astrológicos:", error);
       });
-      
+
     return () => {
       active = false;
     };
@@ -117,6 +117,37 @@ export default function Game() {
       window.removeEventListener("keydown", handleKeyDown);
     };
   }, [finished]);
+
+  // avançar dialogo
+
+  function advanceDialogue() {
+    if (finished || paused) return;
+
+    if (!scene?.next) {
+      console.error(`O diálogo ${sceneId} não tem um destino definido.`);
+      return;
+    }
+
+    const nextId = scene.next;
+
+    if (nextId === "ending") {
+      if (!scoreSavedRef.current) {
+        scoreSavedRef.current = true;
+        saveScore(affinity);
+      }
+
+      setFinished(true);
+      return;
+    }
+
+    if (!story[nextId]) {
+      console.error(`Diálogo seguinte não encontrado: ${nextId}`);
+      return;
+    }
+
+    setDialogueComplete(false);
+    setSceneId(nextId);
+  }
 
   // Processar uma escolha e atualizar a afinidade.
   function choose(choice) {
@@ -228,6 +259,7 @@ export default function Game() {
             scene={scene}
             paused={paused}
             onTypingComplete={() => setDialogueComplete(true)}
+            onAdvance={advanceDialogue}
           />
         )}
       </section>

@@ -1,12 +1,17 @@
+
 import { useEffect, useRef, useState } from "react";
 
 export default function DialogueBox({
   scene,
   paused = false,
   onTypingComplete,
+  onAdvance,
 }) {
   const text = scene?.text || "";
   const dialogueId = scene?.id;
+
+  const hasChoices =
+    Array.isArray(scene?.choices) && scene.choices.length > 0;
 
   const textRef = useRef(null);
   const positionRef = useRef(0);
@@ -22,6 +27,10 @@ export default function DialogueBox({
     }
 
     setIsTyping(text.length > 0);
+
+    if (text.length === 0) {
+      onTypingComplete?.();
+    }
   }, [dialogueId, text]);
 
   // Escrever o texto gradualmente.
@@ -31,9 +40,15 @@ export default function DialogueBox({
     const timer = setInterval(() => {
       if (!textRef.current) return;
 
-      positionRef.current = Math.min(positionRef.current + 1, text.length);
+      positionRef.current = Math.min(
+        positionRef.current + 1,
+        text.length
+      );
 
-      textRef.current.textContent = text.slice(0, positionRef.current);
+      textRef.current.textContent = text.slice(
+        0,
+        positionRef.current
+      );
 
       if (positionRef.current >= text.length) {
         clearInterval(timer);
@@ -47,7 +62,11 @@ export default function DialogueBox({
 
   // Mostrar imediatamente o texto completo.
   function showFullText() {
-    if (paused || !textRef.current || positionRef.current >= text.length) {
+    if (
+      paused ||
+      !textRef.current ||
+      positionRef.current >= text.length
+    ) {
       return;
     }
 
@@ -65,7 +84,9 @@ export default function DialogueBox({
         event.code !== "Space" ||
         event.repeat ||
         paused ||
-        event.target.closest?.("button, a, input, textarea, select")
+        event.target.closest?.(
+          "button, a, input, textarea, select"
+        )
       ) {
         return;
       }
@@ -84,7 +105,10 @@ export default function DialogueBox({
   }, [dialogueId, text, paused]);
 
   return (
-    <div className="vn-dialogue-box" onClick={showFullText}>
+    <div
+      className="vn-dialogue-box"
+      onClick={showFullText}
+    >
       <div className="vn-dialogue-header">
         <span className="vn-character-name">
           {scene?.speaker || "Narrador"}
@@ -97,7 +121,9 @@ export default function DialogueBox({
         <p>
           <span ref={textRef} />
 
-          {isTyping && !paused && <span className="vn-typing-cursor">▌</span>}
+          {isTyping && !paused && (
+            <span className="vn-typing-cursor">▌</span>
+          )}
         </p>
       </div>
 
@@ -111,6 +137,19 @@ export default function DialogueBox({
           }}
         >
           Passar à frente <span>»</span>
+        </button>
+      )}
+
+      {!isTyping && !paused && !hasChoices && (
+        <button
+          type="button"
+          className="vn-skip-text"
+          onClick={(event) => {
+            event.stopPropagation();
+            onAdvance?.();
+          }}
+        >
+          Continuar <span>»</span>
         </button>
       )}
     </div>
